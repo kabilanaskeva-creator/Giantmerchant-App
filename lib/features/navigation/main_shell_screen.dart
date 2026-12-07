@@ -5,7 +5,8 @@ import '../../core/constants/app_strings.dart';
 import '../../core/utils/app_feedback.dart';
 import '../../services/sales_data_service.dart';
 import '../../shared/widgets/giant_merchants_app_bar.dart';
-import '../../shared/widgets/giant_merchants_drawer.dart';
+import '../../shared/widgets/giant_merchants_bottom_nav.dart';
+import '../customers/add_customer_screen.dart';
 import '../customers/customers_screen.dart';
 import '../dashboard/dashboard_screen.dart';
 import '../notifications/notifications_screen.dart';
@@ -13,9 +14,8 @@ import '../orders/my_orders_screen.dart';
 import '../orders/new_order_screen.dart';
 import '../profile/profile_screen.dart';
 
-/// Root Home Dashboard shell with persistent hamburger drawer and clean
-/// push/pop navigation + Android system back handling so back always navigates
-/// cleanly inside the app rather than exiting unexpectedly.
+/// Root Home shell with persistent 5-slot footer navigation (Home, Customers,
+/// + Sales Order, Orders, Profile) and Android system back handling.
 class MainShellScreen extends StatefulWidget {
   const MainShellScreen({
     super.key,
@@ -29,8 +29,15 @@ class MainShellScreen extends StatefulWidget {
 }
 
 class _MainShellScreenState extends State<MainShellScreen> {
-  final _scaffoldKey = GlobalKey<ScaffoldState>();
+  late int _selectedIndex;
+  OrderFilterTab _ordersInitialTab = OrderFilterTab.all;
   DateTime? _lastBackPressedAt;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedIndex = widget.initialTabIndex.clamp(0, 3);
+  }
 
   void _push(BuildContext context, Widget page) {
     Navigator.of(context).push(
@@ -38,9 +45,18 @@ class _MainShellScreenState extends State<MainShellScreen> {
     );
   }
 
+  void _selectTab(int index, {OrderFilterTab? ordersFilter}) {
+    setState(() {
+      _selectedIndex = index;
+      if (ordersFilter != null) {
+        _ordersInitialTab = ordersFilter;
+      }
+    });
+  }
+
   void _handleRootBack(BuildContext context) {
-    if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {
-      _scaffoldKey.currentState?.closeDrawer();
+    if (_selectedIndex != 0) {
+      setState(() => _selectedIndex = 0);
       return;
     }
     final now = DateTime.now();
@@ -54,6 +70,19 @@ class _MainShellScreenState extends State<MainShellScreen> {
       return;
     }
     SystemNavigator.pop();
+  }
+
+  String get _currentTitle {
+    switch (_selectedIndex) {
+      case 1:
+        return 'Customers';
+      case 2:
+        return 'My Orders';
+      case 3:
+        return 'Sales Profile';
+      default:
+        return AppStrings.appTitle;
+    }
   }
 
   @override
@@ -71,42 +100,57 @@ class _MainShellScreenState extends State<MainShellScreen> {
         }
       },
       child: Scaffold(
-        key: _scaffoldKey,
         backgroundColor: AppColors.colorBgLayout,
         appBar: GiantMerchantsAppBar(
-          title: AppStrings.appTitle,
-          showLogo: true,
-          showMenuButton: true,
+          title: _currentTitle,
+          showLogo: _selectedIndex == 0,
+          showMenuButton: false,
           notificationCount: notificationBadge,
-          onLogoTap: () => _push(context, const ProfileScreen()),
-          onNotificationTap: () => _push(context, const NotificationsScreen()),
-        ),
-        drawer: GiantMerchantsDrawer(
-          employee: service.currentEmployee,
-          selectedTabIndex: 0,
-          onSelectTab: (index) {
-            switch (index) {
-              case 0:
-                Navigator.of(context).popUntil((route) => route.isFirst);
-              case 1:
-                _push(context, const CustomersScreen());
-              case 2:
-                _push(context, const MyOrdersScreen());
-              case 3:
-                _push(context, const ProfileScreen());
-            }
-          },
-          onNewOrderTap: () => _push(context, const NewOrderScreen()),
-          onSignOutTap: service.signOut,
-        ),
-        body: DashboardScreen(
-          embedded: true,
-          onOpenCustomersTab: () => _push(context, const CustomersScreen()),
-          onOpenOrdersTab: (filter) => _push(
+          onLogoTap: () => _selectTab(3),
+          onNotificationTap: () => _push(
             context,
-            MyOrdersScreen(initialTab: filter),
+            NotificationsScreen(
+              onSelectShellTab: (index) => _selectTab(
+                index,
+                ordersFilter: index == 2 ? OrderFilterTab.all : null,
+              ),
+            ),
           ),
-          onOpenProfileTab: () => _push(context, const ProfileScreen()),
+          actions: _selectedIndex == 1
+              ? [
+                  IconButton(
+                    tooltip: 'Add Customer',
+                    onPressed: () => _push(context, const AddCustomerScreen()),
+                    icon: const Icon(Icons.person_add_alt_1_outlined),
+                  ),
+                ]
+              : null,
+        ),
+        body: IndexedStack(
+          index: _selectedIndex,
+          children: [
+            DashboardScreen(
+              embedded: true,
+              onOpenCustomersTab: () => _selectTab(1),
+              onOpenOrdersTab: (filter) =>
+                  _selectTab(2, ordersFilter: filter),
+              onOpenProfileTab: () => _selectTab(3),
+            ),
+            const CustomersScreen(embedded: true),
+            MyOrdersScreen(
+              embedded: true,
+              initialTab: _ordersInitialTab,
+            ),
+            const ProfileScreen(embedded: true),
+          ],
+        ),
+        bottomNavigationBar: GiantMerchantsBottomNav(
+          selectedIndex: _selectedIndex,
+          onSelectTab: (index) => _selectTab(
+            index,
+            ordersFilter: index == 2 ? OrderFilterTab.all : null,
+          ),
+          onNewOrderTap: () => _push(context, const NewOrderScreen()),
         ),
       ),
     );

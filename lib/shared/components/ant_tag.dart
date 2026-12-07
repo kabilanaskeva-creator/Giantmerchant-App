@@ -40,8 +40,8 @@ class AntTag extends StatelessWidget {
         border = AppColors.brandGoldBorder;
         text = AppColors.brandGoldDeep;
       case AntTagTone.success:
-        bg = const Color(0xFFF6FFED);
-        border = const Color(0xFFB7EB8F);
+        bg = AppColors.colorSuccessBg;
+        border = AppColors.colorSuccessBorder;
         text = AppColors.colorSuccess;
       case AntTagTone.info:
         bg = AppColors.colorInfoBg;
@@ -49,8 +49,8 @@ class AntTag extends StatelessWidget {
         text = AppColors.colorInfo;
       case AntTagTone.warning:
         bg = AppColors.colorWarningBg;
-        border = const Color(0xFFFFD591);
-        text = AppColors.colorWarning;
+        border = AppColors.colorWarningBorder;
+        text = AppColors.brandGoldDeep;
       case AntTagTone.error:
         bg = AppColors.colorErrorBg;
         border = AppColors.colorErrorBorder;

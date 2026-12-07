@@ -16,8 +16,8 @@ import '../../shared/widgets/push_notification_banner.dart';
 import '../invoices/invoice_details_screen.dart';
 import '../notifications/notifications_screen.dart';
 import '../payments/widgets/record_payment_dialog.dart';
-import 'new_order_screen.dart';
 import 'order_details_screen.dart';
+import 'take_order_screen.dart';
 import 'widgets/current_order_card.dart';
 import 'widgets/order_card.dart';
 import 'widgets/place_order_dialog.dart';
@@ -233,15 +233,18 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                 AppFeedback.showMessage(context, 'Current order discarded.');
               },
               onAddItem: () {
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute<void>(
-                    builder: (_) => NewOrderScreen(
-                      initialCustomer: staged.customer,
-                      initialQuantities: staged.quantitiesMap,
-                      initialCustomRates: staged.customRatesMap,
-                    ),
+                final route = MaterialPageRoute<void>(
+                  builder: (_) => TakeOrderScreen(
+                    customer: staged.customer,
+                    initialQuantities: staged.quantitiesMap,
+                    initialCustomRates: staged.customRatesMap,
                   ),
                 );
+                if (widget.embedded) {
+                  Navigator.of(context).push(route);
+                } else {
+                  Navigator.of(context).pushReplacement(route);
+                }
               },
               onSaveAsDraft: () =>
                   _handleSaveDraftStagedOrder(context, service),
@@ -469,7 +472,7 @@ class _MyOrdersInvoiceRowCard extends StatelessWidget {
                   vertical: 10,
                 ),
                 decoration: const BoxDecoration(
-                  color: Color(0xFFFFF1F2),
+                  color: AppColors.colorErrorBg,
                   border: Border(
                     top: BorderSide(color: AppColors.colorErrorBorder),
                   ),
@@ -477,19 +480,24 @@ class _MyOrdersInvoiceRowCard extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Outstanding ${AppFormatters.formatCurrency(outstanding)}',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFFB91C1C),
+                    Expanded(
+                      child: Text(
+                        'Outstanding ${AppFormatters.formatCurrency(outstanding)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.colorError,
+                        ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     ElevatedButton.icon(
                       onPressed: onRecordPayment,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFE5BA5B),
-                        foregroundColor: AppColors.brandBlack,
+                        backgroundColor: AppColors.brandGold,
+                        foregroundColor: AppColors.brandDarkForestGreen,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
@@ -574,7 +582,7 @@ class _OrderStatusTabsBar extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 40),
               padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
               decoration: BoxDecoration(
-                color: selected ? AppColors.brandGoldLight : Colors.transparent,
+                color: selected ? AppColors.brandGold : Colors.transparent,
                 borderRadius: BorderRadius.circular(9),
               ),
               alignment: Alignment.center,
@@ -586,7 +594,7 @@ class _OrderStatusTabsBar extends StatelessWidget {
                   height: 1.15,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   color: selected
-                      ? AppColors.brandBlack
+                      ? AppColors.brandDarkForestGreen
                       : AppColors.colorTextHeading,
                 ),
               ),

@@ -94,10 +94,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFEF9E7),
+                  color: AppColors.brandGoldSurface,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
-                    color: const Color(0xFFF0DFB4),
+                    color: AppColors.brandGoldBorder,
                     width: 1,
                   ),
                 ),
@@ -107,7 +107,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Icon(
                       Icons.info_rounded,
                       size: 22,
-                      color: AppColors.brandGold,
+                      color: AppColors.colorWarning,
                     ),
                     SizedBox(width: 12),
                     Expanded(
@@ -160,11 +160,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        'Applies to all $customerCount customer(s)',
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          color: AppColors.colorTextTertiary,
+                      Flexible(
+                        child: Text(
+                          'Applies to all $customerCount customer(s)',
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            color: AppColors.colorTextTertiary,
+                          ),
                         ),
                       ),
                     ],
@@ -285,7 +288,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: const Text(
                       'Reset',
                       style: TextStyle(
-                        color: AppColors.brandGoldDeep,
+                        color: AppColors.brandForestGreen,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -382,8 +385,9 @@ class _TierTabsBar extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 decoration: BoxDecoration(
-                  color:
-                      isSelected ? AppColors.brandBlack : Colors.transparent,
+                  color: isSelected
+                      ? AppColors.brandForestGreen
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(7),
                 ),
                 alignment: Alignment.center,
@@ -617,14 +621,14 @@ class _BufferLimitControl extends StatelessWidget {
             filled: true,
             fillColor: enabled
                 ? AppColors.colorBgContainer
-                : const Color(0xFFF5F5F5),
+                : AppColors.emptyFillLight,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 12,
               vertical: 11,
             ),
             disabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-              borderSide: const BorderSide(color: Color(0xFFE5E7EB)),
+              borderSide: const BorderSide(color: AppColors.colorSplit),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
@@ -667,7 +671,9 @@ class _AntPillSwitch extends StatelessWidget {
           height: 22,
           padding: const EdgeInsets.all(2),
           decoration: BoxDecoration(
-            color: value ? AppColors.brandGold : const Color(0xFFBFBFBF),
+            color: value
+                ? AppColors.brandForestGreen
+                : AppColors.colorTextQuaternary,
             borderRadius: BorderRadius.circular(20),
           ),
           child: AnimatedAlign(

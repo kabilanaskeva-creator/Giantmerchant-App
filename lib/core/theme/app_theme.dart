@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_spacing.dart';
 
-/// Ant Design-inspired theme tailored to the Giant Merchants Black & Gold brand.
+/// Ant Design-inspired theme tailored to the Giant Merchants Forest Green, Gold & Cream brand.
 class AppTheme {
   AppTheme._();
 
@@ -17,10 +17,10 @@ class AppTheme {
 
   static ThemeData get lightTheme {
     const colorScheme = ColorScheme.light(
-      primary: AppColors.brandGoldDeep,
+      primary: AppColors.brandForestGreen,
       onPrimary: Colors.white,
       secondary: AppColors.brandGold,
-      onSecondary: AppColors.brandBlack,
+      onSecondary: AppColors.brandDarkForestGreen,
       surface: AppColors.colorBgContainer,
       onSurface: AppColors.colorText,
       error: AppColors.colorError,
@@ -35,13 +35,13 @@ class AppTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.colorBgLayout,
       appBarTheme: const AppBarTheme(
-        backgroundColor: AppColors.brandBlack,
+        backgroundColor: AppColors.brandForestGreen,
         foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
         systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarColor: AppColors.brandBlack,
+          statusBarColor: AppColors.brandForestGreen,
           statusBarIconBrightness: Brightness.light,
           statusBarBrightness: Brightness.dark,
         ),
@@ -109,7 +109,7 @@ class AppTheme {
       ),
       datePickerTheme: DatePickerThemeData(
         backgroundColor: AppColors.colorBgContainer,
-        headerBackgroundColor: AppColors.brandBlack,
+        headerBackgroundColor: AppColors.brandForestGreen,
         headerForegroundColor: AppColors.brandGoldLight,
         rangeSelectionBackgroundColor: AppColors.brandGoldSurface,
         todayBorder: const BorderSide(color: AppColors.brandGold),
@@ -119,7 +119,7 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.heroDarkBg,
+        backgroundColor: AppColors.brandDarkForestGreen,
         contentTextStyle: const TextStyle(
           fontFamily: defaultFontFamily,
           fontFamilyFallback: defaultFontFallback,

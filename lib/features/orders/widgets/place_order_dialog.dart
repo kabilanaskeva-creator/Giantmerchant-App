@@ -45,7 +45,7 @@ class PlaceOrderDialog extends StatelessWidget {
               children: [
                 Icon(
                   Icons.error_rounded,
-                  color: Color(0xFFFAAD14),
+                  color: AppColors.colorWarning,
                   size: 24,
                 ),
                 SizedBox(width: 12),
@@ -100,8 +100,8 @@ class PlaceOrderDialog extends StatelessWidget {
                 ElevatedButton(
                   onPressed: () => Navigator.of(context).pop(true),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.brandGoldLight,
-                    foregroundColor: AppColors.brandBlack,
+                    backgroundColor: AppColors.brandForestGreen,
+                    foregroundColor: Colors.white,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 18,

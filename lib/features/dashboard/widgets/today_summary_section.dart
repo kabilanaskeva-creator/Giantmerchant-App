@@ -57,13 +57,13 @@ class TodaySummarySection extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: AppColors.brandGoldSurface,
+                  color: AppColors.brandForestGreen,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                 ),
                 alignment: Alignment.center,
                 child: const Icon(
                   Icons.shopping_cart_outlined,
-                  color: AppColors.brandGoldDeep,
+                  color: AppColors.brandGoldLight,
                   size: 21,
                 ),
               ),

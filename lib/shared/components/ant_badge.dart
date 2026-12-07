@@ -14,7 +14,7 @@ class AntBadge extends StatelessWidget {
     required this.child,
     required this.count,
     this.badgeColor = AppColors.colorError,
-    this.ringColor = AppColors.brandBlack,
+    this.ringColor = AppColors.brandForestGreen,
   });
 
   @override
@@ -30,22 +30,24 @@ class AntBadge extends StatelessWidget {
         Positioned(
           top: -4,
           right: -5,
-          child: Container(
-            constraints: const BoxConstraints(minWidth: 17, minHeight: 17),
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            decoration: BoxDecoration(
-              color: badgeColor,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: ringColor, width: 1.5),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              label,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                height: 1.1,
+          child: IgnorePointer(
+            child: Container(
+              constraints: const BoxConstraints(minWidth: 17, minHeight: 17),
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              decoration: BoxDecoration(
+                color: badgeColor,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: ringColor, width: 1.5),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  height: 1.1,
+                ),
               ),
             ),
           ),

@@ -101,6 +101,20 @@ class AppFormatters {
     return '${date.day} $month ${date.year}';
   }
 
+  /// Formats short month name, e.g. `Dec`.
+  static String formatShortMonth(DateTime date) => _shortMonths[date.month - 1];
+
+  /// Formats month and year, e.g. `December 2026`.
+  static String formatMonthYear(DateTime date) =>
+      '${_months[date.month - 1]} ${date.year}';
+
+  /// Formats a date without year, e.g. `07 Dec`.
+  static String formatDayShortMonth(DateTime date) {
+    final dd = date.day.toString().padLeft(2, '0');
+    final month = _shortMonths[date.month - 1];
+    return '$dd $month';
+  }
+
   /// Formats a time as `03:24 PM`.
   static String formatTime(DateTime date) {
     final hour12 = date.hour % 12 == 0 ? 12 : date.hour % 12;

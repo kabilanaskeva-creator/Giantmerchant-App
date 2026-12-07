@@ -20,7 +20,7 @@ class GiantMerchantsLogo extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.pureBlack,
+        color: AppColors.brandDarkForestGreen,
         border: showGoldRing
             ? Border.all(color: AppColors.brandGold, width: 1.2)
             : null,
@@ -33,7 +33,7 @@ class GiantMerchantsLogo extends StatelessWidget {
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
             return Container(
-              color: AppColors.pureBlack,
+              color: AppColors.brandDarkForestGreen,
               alignment: Alignment.center,
               child: Text(
                 'GM',

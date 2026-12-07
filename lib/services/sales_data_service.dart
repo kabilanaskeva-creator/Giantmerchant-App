@@ -5,11 +5,23 @@ import '../models/app_settings_model.dart';
 import '../models/customer_model.dart';
 import '../models/dashboard_summary_model.dart';
 import '../models/employee_model.dart';
+import '../models/incentive_model.dart';
 import '../models/invoice_model.dart';
 import '../models/notification_model.dart';
 import '../models/order_model.dart';
 import '../models/payment_model.dart';
 import '../models/product_model.dart';
+
+/// GST Treatment dropdown option with title and description subtitle.
+class GstTreatmentOption {
+  const GstTreatmentOption({
+    required this.title,
+    required this.subtitle,
+  });
+
+  final String title;
+  final String subtitle;
+}
 
 /// Detailed breakdown of configured Order Buffer limit violations for a customer.
 class OrderBufferCheckResult {
@@ -55,11 +67,13 @@ class SalesDataService extends ChangeNotifier {
   );
 
   final List<ProductModel> _products = const [
+    // Category 1: cookies -> Cream Cookies (5) & Choco & Butter (5)
     ProductModel(
       id: 'prod-borbon',
       sku: '123',
       name: 'borbon',
       category: 'cookies',
+      subCategory: 'Cream Cookies',
       unit: 'box',
       mrp: 20.00,
       unitPrice: 200.00,
@@ -69,6 +83,848 @@ class SalesDataService extends ChangeNotifier {
       tier3Price: 195.00,
       stockQuantity: 200,
       gstRate: 0.05,
+      incentivePerUnit: 100.0,
+    ),
+    ProductModel(
+      id: 'prod-cookie-van',
+      sku: '124',
+      name: 'Vanilla Cream',
+      category: 'cookies',
+      subCategory: 'Cream Cookies',
+      unit: 'box',
+      mrp: 160.00,
+      unitPrice: 150.00,
+      sellingPrice: 145.00,
+      tier1Price: 132.00,
+      tier2Price: 138.00,
+      tier3Price: 142.00,
+      stockQuantity: 150,
+      gstRate: 0.05,
+      incentivePerUnit: 60.0,
+    ),
+    ProductModel(
+      id: 'prod-cookie-str',
+      sku: '125',
+      name: 'Strawberry Puff',
+      category: 'cookies',
+      subCategory: 'Cream Cookies',
+      unit: 'box',
+      mrp: 170.00,
+      unitPrice: 160.00,
+      sellingPrice: 155.00,
+      tier1Price: 140.00,
+      tier2Price: 146.00,
+      tier3Price: 151.00,
+      stockQuantity: 120,
+      gstRate: 0.05,
+      incentivePerUnit: 65.0,
+    ),
+    ProductModel(
+      id: 'prod-cookie-ela',
+      sku: '126',
+      name: 'Elaichi Cream',
+      category: 'cookies',
+      subCategory: 'Cream Cookies',
+      unit: 'box',
+      mrp: 155.00,
+      unitPrice: 146.00,
+      sellingPrice: 140.00,
+      tier1Price: 128.00,
+      tier2Price: 134.00,
+      tier3Price: 138.00,
+      stockQuantity: 180,
+      gstRate: 0.05,
+      incentivePerUnit: 55.0,
+    ),
+    ProductModel(
+      id: 'prod-cookie-org',
+      sku: '127',
+      name: 'Orange Cream',
+      category: 'cookies',
+      subCategory: 'Cream Cookies',
+      unit: 'box',
+      mrp: 165.00,
+      unitPrice: 154.00,
+      sellingPrice: 148.00,
+      tier1Price: 135.00,
+      tier2Price: 141.00,
+      tier3Price: 145.00,
+      stockQuantity: 140,
+      gstRate: 0.05,
+      incentivePerUnit: 60.0,
+    ),
+    ProductModel(
+      id: 'prod-cookie-chc',
+      sku: '128',
+      name: 'Choco Chip Box',
+      category: 'cookies',
+      subCategory: 'Choco & Butter',
+      unit: 'box',
+      mrp: 240.00,
+      unitPrice: 230.00,
+      sellingPrice: 220.00,
+      tier1Price: 202.00,
+      tier2Price: 210.00,
+      tier3Price: 216.00,
+      stockQuantity: 110,
+      gstRate: 0.05,
+      incentivePerUnit: 90.0,
+    ),
+    ProductModel(
+      id: 'prod-cookie-jra',
+      sku: '129',
+      name: 'Butter Jeera',
+      category: 'cookies',
+      subCategory: 'Choco & Butter',
+      unit: 'box',
+      mrp: 180.00,
+      unitPrice: 172.00,
+      sellingPrice: 165.00,
+      tier1Price: 150.00,
+      tier2Price: 157.00,
+      tier3Price: 162.00,
+      stockQuantity: 160,
+      gstRate: 0.05,
+      incentivePerUnit: 70.0,
+    ),
+    ProductModel(
+      id: 'prod-cookie-csh',
+      sku: '130',
+      name: 'Cashew Delight',
+      category: 'cookies',
+      subCategory: 'Choco & Butter',
+      unit: 'box',
+      mrp: 285.00,
+      unitPrice: 270.00,
+      sellingPrice: 260.00,
+      tier1Price: 238.00,
+      tier2Price: 248.00,
+      tier3Price: 254.00,
+      stockQuantity: 95,
+      gstRate: 0.05,
+      incentivePerUnit: 110.0,
+    ),
+    ProductModel(
+      id: 'prod-cookie-osm',
+      sku: '131',
+      name: 'Osmania Gold',
+      category: 'cookies',
+      subCategory: 'Choco & Butter',
+      unit: 'box',
+      mrp: 190.00,
+      unitPrice: 182.00,
+      sellingPrice: 175.00,
+      tier1Price: 160.00,
+      tier2Price: 166.00,
+      tier3Price: 171.00,
+      stockQuantity: 130,
+      gstRate: 0.05,
+      incentivePerUnit: 75.0,
+    ),
+    ProductModel(
+      id: 'prod-cookie-fdg',
+      sku: '132',
+      name: 'Dark Fudge',
+      category: 'cookies',
+      subCategory: 'Choco & Butter',
+      unit: 'box',
+      mrp: 265.00,
+      unitPrice: 250.00,
+      sellingPrice: 240.00,
+      tier1Price: 220.00,
+      tier2Price: 228.00,
+      tier3Price: 235.00,
+      stockQuantity: 85,
+      gstRate: 0.05,
+      incentivePerUnit: 95.0,
+    ),
+
+    // Category 2: Rice & Grains -> Basmati Rice (5) & Daily Staples (5)
+    ProductModel(
+      id: 'prod-rice-ryl',
+      sku: '201',
+      name: 'Royal Basmati 25kg',
+      category: 'Rice & Grains',
+      subCategory: 'Basmati Rice',
+      unit: 'bag',
+      mrp: 2850.00,
+      unitPrice: 2680.00,
+      sellingPrice: 2620.00,
+      tier1Price: 2480.00,
+      tier2Price: 2540.00,
+      tier3Price: 2590.00,
+      stockQuantity: 75,
+      gstRate: 0.05,
+      incentivePerUnit: 150.0,
+    ),
+    ProductModel(
+      id: 'prod-rice-sel',
+      sku: '202',
+      name: 'Sella Basmati 25kg',
+      category: 'Rice & Grains',
+      subCategory: 'Basmati Rice',
+      unit: 'bag',
+      mrp: 2520.00,
+      unitPrice: 2380.00,
+      sellingPrice: 2320.00,
+      tier1Price: 2190.00,
+      tier2Price: 2250.00,
+      tier3Price: 2290.00,
+      stockQuantity: 90,
+      gstRate: 0.05,
+      incentivePerUnit: 130.0,
+    ),
+    ProductModel(
+      id: 'prod-rice-tbr',
+      sku: '203',
+      name: 'Tibar Basmati 10kg',
+      category: 'Rice & Grains',
+      subCategory: 'Basmati Rice',
+      unit: 'bag',
+      mrp: 1090.00,
+      unitPrice: 1020.00,
+      sellingPrice: 990.00,
+      tier1Price: 930.00,
+      tier2Price: 955.00,
+      tier3Price: 975.00,
+      stockQuantity: 115,
+      gstRate: 0.05,
+      incentivePerUnit: 80.0,
+    ),
+    ProductModel(
+      id: 'prod-rice-dbr',
+      sku: '204',
+      name: 'Dubar Basmati 10kg',
+      category: 'Rice & Grains',
+      subCategory: 'Basmati Rice',
+      unit: 'bag',
+      mrp: 980.00,
+      unitPrice: 920.00,
+      sellingPrice: 890.00,
+      tier1Price: 840.00,
+      tier2Price: 860.00,
+      tier3Price: 878.00,
+      stockQuantity: 125,
+      gstRate: 0.05,
+      incentivePerUnit: 70.0,
+    ),
+    ProductModel(
+      id: 'prod-rice-mgr',
+      sku: '205',
+      name: 'Mogra Broken 25kg',
+      category: 'Rice & Grains',
+      subCategory: 'Basmati Rice',
+      unit: 'bag',
+      mrp: 1650.00,
+      unitPrice: 1540.00,
+      sellingPrice: 1490.00,
+      tier1Price: 1400.00,
+      tier2Price: 1440.00,
+      tier3Price: 1470.00,
+      stockQuantity: 105,
+      gstRate: 0.05,
+      incentivePerUnit: 95.0,
+    ),
+    ProductModel(
+      id: 'prod-grn-pon',
+      sku: '206',
+      name: 'Ponni Boiled 25kg',
+      category: 'Rice & Grains',
+      subCategory: 'Daily Staples',
+      unit: 'bag',
+      mrp: 1720.00,
+      unitPrice: 1620.00,
+      sellingPrice: 1580.00,
+      tier1Price: 1490.00,
+      tier2Price: 1530.00,
+      tier3Price: 1560.00,
+      stockQuantity: 160,
+      gstRate: 0.05,
+      incentivePerUnit: 90.0,
+    ),
+    ProductModel(
+      id: 'prod-grn-sna',
+      sku: '207',
+      name: 'Sona Masoori 25kg',
+      category: 'Rice & Grains',
+      subCategory: 'Daily Staples',
+      unit: 'bag',
+      mrp: 1640.00,
+      unitPrice: 1530.00,
+      sellingPrice: 1485.00,
+      tier1Price: 1410.00,
+      tier2Price: 1445.00,
+      tier3Price: 1470.00,
+      stockQuantity: 145,
+      gstRate: 0.05,
+      incentivePerUnit: 85.0,
+    ),
+    ProductModel(
+      id: 'prod-grn-idl',
+      sku: '208',
+      name: 'Idli Rice 25kg',
+      category: 'Rice & Grains',
+      subCategory: 'Daily Staples',
+      unit: 'bag',
+      mrp: 1480.00,
+      unitPrice: 1390.00,
+      sellingPrice: 1350.00,
+      tier1Price: 1275.00,
+      tier2Price: 1310.00,
+      tier3Price: 1335.00,
+      stockQuantity: 135,
+      gstRate: 0.05,
+      incentivePerUnit: 80.0,
+    ),
+    ProductModel(
+      id: 'prod-grn-tur',
+      sku: '209',
+      name: 'Toor Dal 10kg',
+      category: 'Rice & Grains',
+      subCategory: 'Daily Staples',
+      unit: 'bag',
+      mrp: 1580.00,
+      unitPrice: 1490.00,
+      sellingPrice: 1450.00,
+      tier1Price: 1370.00,
+      tier2Price: 1405.00,
+      tier3Price: 1435.00,
+      stockQuantity: 100,
+      gstRate: 0.05,
+      incentivePerUnit: 95.0,
+    ),
+    ProductModel(
+      id: 'prod-grn-urd',
+      sku: '210',
+      name: 'Urad Dal 10kg',
+      category: 'Rice & Grains',
+      subCategory: 'Daily Staples',
+      unit: 'bag',
+      mrp: 1420.00,
+      unitPrice: 1340.00,
+      sellingPrice: 1300.00,
+      tier1Price: 1230.00,
+      tier2Price: 1265.00,
+      tier3Price: 1285.00,
+      stockQuantity: 92,
+      gstRate: 0.05,
+      incentivePerUnit: 85.0,
+    ),
+
+    // Category 3: Oils & Ghee -> Cooking Oils (5) & Ghee & Butter (5)
+    ProductModel(
+      id: 'prod-oil-gnt',
+      sku: '301',
+      name: 'Groundnut Oil 15L',
+      category: 'Oils & Ghee',
+      subCategory: 'Cooking Oils',
+      unit: 'tin',
+      mrp: 2950.00,
+      unitPrice: 2800.00,
+      sellingPrice: 2740.00,
+      tier1Price: 2610.00,
+      tier2Price: 2670.00,
+      tier3Price: 2710.00,
+      stockQuantity: 65,
+      gstRate: 0.05,
+      incentivePerUnit: 160.0,
+    ),
+    ProductModel(
+      id: 'prod-oil-sun',
+      sku: '302',
+      name: 'Sunflower Oil 15L',
+      category: 'Oils & Ghee',
+      subCategory: 'Cooking Oils',
+      unit: 'tin',
+      mrp: 2290.00,
+      unitPrice: 2150.00,
+      sellingPrice: 2100.00,
+      tier1Price: 1990.00,
+      tier2Price: 2040.00,
+      tier3Price: 2080.00,
+      stockQuantity: 85,
+      gstRate: 0.05,
+      incentivePerUnit: 120.0,
+    ),
+    ProductModel(
+      id: 'prod-oil-ses',
+      sku: '303',
+      name: 'Gingelly Oil 5L',
+      category: 'Oils & Ghee',
+      subCategory: 'Cooking Oils',
+      unit: 'can',
+      mrp: 1560.00,
+      unitPrice: 1470.00,
+      sellingPrice: 1430.00,
+      tier1Price: 1350.00,
+      tier2Price: 1385.00,
+      tier3Price: 1410.00,
+      stockQuantity: 70,
+      gstRate: 0.05,
+      incentivePerUnit: 95.0,
+    ),
+    ProductModel(
+      id: 'prod-oil-coc',
+      sku: '304',
+      name: 'Coconut Oil 5L',
+      category: 'Oils & Ghee',
+      subCategory: 'Cooking Oils',
+      unit: 'can',
+      mrp: 1380.00,
+      unitPrice: 1290.00,
+      sellingPrice: 1255.00,
+      tier1Price: 1185.00,
+      tier2Price: 1215.00,
+      tier3Price: 1240.00,
+      stockQuantity: 80,
+      gstRate: 0.05,
+      incentivePerUnit: 85.0,
+    ),
+    ProductModel(
+      id: 'prod-oil-mst',
+      sku: '305',
+      name: 'Mustard Oil 15L',
+      category: 'Oils & Ghee',
+      subCategory: 'Cooking Oils',
+      unit: 'tin',
+      mrp: 2450.00,
+      unitPrice: 2320.00,
+      sellingPrice: 2260.00,
+      tier1Price: 2140.00,
+      tier2Price: 2195.00,
+      tier3Price: 2235.00,
+      stockQuantity: 55,
+      gstRate: 0.05,
+      incentivePerUnit: 130.0,
+    ),
+    ProductModel(
+      id: 'prod-ghe-cow',
+      sku: '306',
+      name: 'Pure Cow Ghee 5L',
+      category: 'Oils & Ghee',
+      subCategory: 'Ghee & Butter',
+      unit: 'tin',
+      mrp: 3250.00,
+      unitPrice: 3080.00,
+      sellingPrice: 3010.00,
+      tier1Price: 2860.00,
+      tier2Price: 2930.00,
+      tier3Price: 2980.00,
+      stockQuantity: 45,
+      gstRate: 0.12,
+      incentivePerUnit: 180.0,
+    ),
+    ProductModel(
+      id: 'prod-ghe-bil',
+      sku: '307',
+      name: 'Bilona Ghee 5L',
+      category: 'Oils & Ghee',
+      subCategory: 'Ghee & Butter',
+      unit: 'tin',
+      mrp: 3480.00,
+      unitPrice: 3290.00,
+      sellingPrice: 3210.00,
+      tier1Price: 3050.00,
+      tier2Price: 3120.00,
+      tier3Price: 3180.00,
+      stockQuantity: 38,
+      gstRate: 0.12,
+      incentivePerUnit: 195.0,
+    ),
+    ProductModel(
+      id: 'prod-ghe-van',
+      sku: '308',
+      name: 'Bakery Vanaspati 15kg',
+      category: 'Oils & Ghee',
+      subCategory: 'Ghee & Butter',
+      unit: 'tin',
+      mrp: 2120.00,
+      unitPrice: 1990.00,
+      sellingPrice: 1940.00,
+      tier1Price: 1840.00,
+      tier2Price: 1885.00,
+      tier3Price: 1920.00,
+      stockQuantity: 60,
+      gstRate: 0.05,
+      incentivePerUnit: 110.0,
+    ),
+    ProductModel(
+      id: 'prod-ghe-btr',
+      sku: '309',
+      name: 'Table Butter 5kg',
+      category: 'Oils & Ghee',
+      subCategory: 'Ghee & Butter',
+      unit: 'box',
+      mrp: 2680.00,
+      unitPrice: 2540.00,
+      sellingPrice: 2480.00,
+      tier1Price: 2350.00,
+      tier2Price: 2410.00,
+      tier3Price: 2450.00,
+      stockQuantity: 50,
+      gstRate: 0.12,
+      incentivePerUnit: 140.0,
+    ),
+    ProductModel(
+      id: 'prod-ghe-jar',
+      sku: '310',
+      name: 'Ghee Jar Pack 1L',
+      category: 'Oils & Ghee',
+      subCategory: 'Ghee & Butter',
+      unit: 'jar',
+      mrp: 680.00,
+      unitPrice: 640.00,
+      sellingPrice: 620.00,
+      tier1Price: 585.00,
+      tier2Price: 600.00,
+      tier3Price: 612.00,
+      stockQuantity: 130,
+      gstRate: 0.12,
+      incentivePerUnit: 45.0,
+    ),
+
+    // Category 4: Spices & Masala -> Whole Spices (5) & Blended Powders (5)
+    ProductModel(
+      id: 'prod-spc-chl',
+      sku: '401',
+      name: 'Guntur Chilli 5kg',
+      category: 'Spices & Masala',
+      subCategory: 'Whole Spices',
+      unit: 'pack',
+      mrp: 1360.00,
+      unitPrice: 1280.00,
+      sellingPrice: 1245.00,
+      tier1Price: 1175.00,
+      tier2Price: 1205.00,
+      tier3Price: 1230.00,
+      stockQuantity: 95,
+      gstRate: 0.05,
+      incentivePerUnit: 75.0,
+    ),
+    ProductModel(
+      id: 'prod-spc-cor',
+      sku: '402',
+      name: 'Coriander Seeds 5kg',
+      category: 'Spices & Masala',
+      subCategory: 'Whole Spices',
+      unit: 'pack',
+      mrp: 890.00,
+      unitPrice: 830.00,
+      sellingPrice: 805.00,
+      tier1Price: 760.00,
+      tier2Price: 780.00,
+      tier3Price: 795.00,
+      stockQuantity: 120,
+      gstRate: 0.05,
+      incentivePerUnit: 55.0,
+    ),
+    ProductModel(
+      id: 'prod-spc-jra',
+      sku: '403',
+      name: 'Cumin Jeera 5kg',
+      category: 'Spices & Masala',
+      subCategory: 'Whole Spices',
+      unit: 'pack',
+      mrp: 1920.00,
+      unitPrice: 1810.00,
+      sellingPrice: 1765.00,
+      tier1Price: 1670.00,
+      tier2Price: 1715.00,
+      tier3Price: 1745.00,
+      stockQuantity: 70,
+      gstRate: 0.05,
+      incentivePerUnit: 105.0,
+    ),
+    ProductModel(
+      id: 'prod-spc-pep',
+      sku: '404',
+      name: 'Black Pepper 2kg',
+      category: 'Spices & Masala',
+      subCategory: 'Whole Spices',
+      unit: 'pack',
+      mrp: 1580.00,
+      unitPrice: 1495.00,
+      sellingPrice: 1455.00,
+      tier1Price: 1380.00,
+      tier2Price: 1415.00,
+      tier3Price: 1440.00,
+      stockQuantity: 85,
+      gstRate: 0.05,
+      incentivePerUnit: 90.0,
+    ),
+    ProductModel(
+      id: 'prod-spc-crd',
+      sku: '405',
+      name: 'Green Cardamom 1kg',
+      category: 'Spices & Masala',
+      subCategory: 'Whole Spices',
+      unit: 'pack',
+      mrp: 2490.00,
+      unitPrice: 2350.00,
+      sellingPrice: 2290.00,
+      tier1Price: 2170.00,
+      tier2Price: 2225.00,
+      tier3Price: 2265.00,
+      stockQuantity: 40,
+      gstRate: 0.05,
+      incentivePerUnit: 145.0,
+    ),
+    ProductModel(
+      id: 'prod-mas-tur',
+      sku: '406',
+      name: 'Turmeric Powder 5kg',
+      category: 'Spices & Masala',
+      subCategory: 'Blended Powders',
+      unit: 'pack',
+      mrp: 980.00,
+      unitPrice: 920.00,
+      sellingPrice: 895.00,
+      tier1Price: 845.00,
+      tier2Price: 870.00,
+      tier3Price: 885.00,
+      stockQuantity: 110,
+      gstRate: 0.05,
+      incentivePerUnit: 60.0,
+    ),
+    ProductModel(
+      id: 'prod-mas-smb',
+      sku: '407',
+      name: 'Sambar Masala 5kg',
+      category: 'Spices & Masala',
+      subCategory: 'Blended Powders',
+      unit: 'pack',
+      mrp: 1180.00,
+      unitPrice: 1110.00,
+      sellingPrice: 1080.00,
+      tier1Price: 1020.00,
+      tier2Price: 1045.00,
+      tier3Price: 1065.00,
+      stockQuantity: 105,
+      gstRate: 0.05,
+      incentivePerUnit: 70.0,
+    ),
+    ProductModel(
+      id: 'prod-mas-grm',
+      sku: '408',
+      name: 'Garam Masala 2kg',
+      category: 'Spices & Masala',
+      subCategory: 'Blended Powders',
+      unit: 'pack',
+      mrp: 760.00,
+      unitPrice: 710.00,
+      sellingPrice: 690.00,
+      tier1Price: 650.00,
+      tier2Price: 670.00,
+      tier3Price: 682.00,
+      stockQuantity: 125,
+      gstRate: 0.05,
+      incentivePerUnit: 50.0,
+    ),
+    ProductModel(
+      id: 'prod-mas-bry',
+      sku: '409',
+      name: 'Biryani Masala 2kg',
+      category: 'Spices & Masala',
+      subCategory: 'Blended Powders',
+      unit: 'pack',
+      mrp: 820.00,
+      unitPrice: 770.00,
+      sellingPrice: 745.00,
+      tier1Price: 705.00,
+      tier2Price: 725.00,
+      tier3Price: 738.00,
+      stockQuantity: 100,
+      gstRate: 0.05,
+      incentivePerUnit: 55.0,
+    ),
+    ProductModel(
+      id: 'prod-mas-ksh',
+      sku: '410',
+      name: 'Kashmiri Mirch 5kg',
+      category: 'Spices & Masala',
+      subCategory: 'Blended Powders',
+      unit: 'pack',
+      mrp: 1620.00,
+      unitPrice: 1520.00,
+      sellingPrice: 1480.00,
+      tier1Price: 1395.00,
+      tier2Price: 1435.00,
+      tier3Price: 1465.00,
+      stockQuantity: 75,
+      gstRate: 0.05,
+      incentivePerUnit: 95.0,
+    ),
+
+    // Category 5: Beverages -> Tea & Coffee (5) & Juices & Drinks (5)
+    ProductModel(
+      id: 'prod-tea-ctc',
+      sku: '501',
+      name: 'Assam CTC Tea 5kg',
+      category: 'Beverages',
+      subCategory: 'Tea & Coffee',
+      unit: 'bag',
+      mrp: 1580.00,
+      unitPrice: 1480.00,
+      sellingPrice: 1440.00,
+      tier1Price: 1360.00,
+      tier2Price: 1395.00,
+      tier3Price: 1425.00,
+      stockQuantity: 90,
+      gstRate: 0.05,
+      incentivePerUnit: 90.0,
+    ),
+    ProductModel(
+      id: 'prod-tea-dst',
+      sku: '502',
+      name: 'Hotel Dust Tea 5kg',
+      category: 'Beverages',
+      subCategory: 'Tea & Coffee',
+      unit: 'bag',
+      mrp: 1390.00,
+      unitPrice: 1310.00,
+      sellingPrice: 1275.00,
+      tier1Price: 1205.00,
+      tier2Price: 1240.00,
+      tier3Price: 1260.00,
+      stockQuantity: 110,
+      gstRate: 0.05,
+      incentivePerUnit: 80.0,
+    ),
+    ProductModel(
+      id: 'prod-cof-flt',
+      sku: '503',
+      name: 'Filter Coffee 2kg',
+      category: 'Beverages',
+      subCategory: 'Tea & Coffee',
+      unit: 'pack',
+      mrp: 1120.00,
+      unitPrice: 1050.00,
+      sellingPrice: 1020.00,
+      tier1Price: 965.00,
+      tier2Price: 990.00,
+      tier3Price: 1010.00,
+      stockQuantity: 85,
+      gstRate: 0.05,
+      incentivePerUnit: 75.0,
+    ),
+    ProductModel(
+      id: 'prod-cof-ins',
+      sku: '504',
+      name: 'Instant Coffee 2kg',
+      category: 'Beverages',
+      subCategory: 'Tea & Coffee',
+      unit: 'pack',
+      mrp: 1460.00,
+      unitPrice: 1370.00,
+      sellingPrice: 1335.00,
+      tier1Price: 1260.00,
+      tier2Price: 1295.00,
+      tier3Price: 1320.00,
+      stockQuantity: 70,
+      gstRate: 0.18,
+      incentivePerUnit: 95.0,
+    ),
+    ProductModel(
+      id: 'prod-tea-pmx',
+      sku: '505',
+      name: 'Masala Chai Mix 2kg',
+      category: 'Beverages',
+      subCategory: 'Tea & Coffee',
+      unit: 'pack',
+      mrp: 790.00,
+      unitPrice: 740.00,
+      sellingPrice: 715.00,
+      tier1Price: 675.00,
+      tier2Price: 695.00,
+      tier3Price: 708.00,
+      stockQuantity: 95,
+      gstRate: 0.18,
+      incentivePerUnit: 55.0,
+    ),
+    ProductModel(
+      id: 'prod-drk-mng',
+      sku: '506',
+      name: 'Mango Nectar Case',
+      category: 'Beverages',
+      subCategory: 'Juices & Drinks',
+      unit: 'case',
+      mrp: 660.00,
+      unitPrice: 620.00,
+      sellingPrice: 600.00,
+      tier1Price: 565.00,
+      tier2Price: 582.00,
+      tier3Price: 594.00,
+      stockQuantity: 140,
+      gstRate: 0.12,
+      incentivePerUnit: 45.0,
+    ),
+    ProductModel(
+      id: 'prod-drk-mxf',
+      sku: '507',
+      name: 'Mixed Fruit Case',
+      category: 'Beverages',
+      subCategory: 'Juices & Drinks',
+      unit: 'case',
+      mrp: 680.00,
+      unitPrice: 640.00,
+      sellingPrice: 620.00,
+      tier1Price: 585.00,
+      tier2Price: 602.00,
+      tier3Price: 614.00,
+      stockQuantity: 130,
+      gstRate: 0.12,
+      incentivePerUnit: 45.0,
+    ),
+    ProductModel(
+      id: 'prod-drk-lmn',
+      sku: '508',
+      name: 'Lemon Fizz Case',
+      category: 'Beverages',
+      subCategory: 'Juices & Drinks',
+      unit: 'case',
+      mrp: 540.00,
+      unitPrice: 505.00,
+      sellingPrice: 490.00,
+      tier1Price: 460.00,
+      tier2Price: 475.00,
+      tier3Price: 484.00,
+      stockQuantity: 165,
+      gstRate: 0.12,
+      incentivePerUnit: 35.0,
+    ),
+    ProductModel(
+      id: 'prod-drk-apl',
+      sku: '509',
+      name: 'Apple Fizz Case',
+      category: 'Beverages',
+      subCategory: 'Juices & Drinks',
+      unit: 'case',
+      mrp: 720.00,
+      unitPrice: 675.00,
+      sellingPrice: 655.00,
+      tier1Price: 615.00,
+      tier2Price: 635.00,
+      tier3Price: 648.00,
+      stockQuantity: 115,
+      gstRate: 0.12,
+      incentivePerUnit: 50.0,
+    ),
+    ProductModel(
+      id: 'prod-drk-bdm',
+      sku: '510',
+      name: 'Badam Milk Case',
+      category: 'Beverages',
+      subCategory: 'Juices & Drinks',
+      unit: 'case',
+      mrp: 860.00,
+      unitPrice: 810.00,
+      sellingPrice: 785.00,
+      tier1Price: 740.00,
+      tier2Price: 762.00,
+      tier3Price: 778.00,
+      stockQuantity: 98,
+      gstRate: 0.12,
+      incentivePerUnit: 60.0,
     ),
   ];
 
@@ -77,6 +933,27 @@ class SalesDataService extends ChangeNotifier {
   final List<InvoiceModel> _invoices = [];
   final List<PaymentModel> _payments = [];
   final List<AppNotificationModel> _notifications = [];
+  final Set<String> _readOverdueInvoiceIds = {};
+  final List<GstTreatmentOption> _gstTreatments = [
+    const GstTreatmentOption(
+      title: 'Registered Business - Regular',
+      subtitle: 'Business that is registered under GST',
+    ),
+    const GstTreatmentOption(
+      title: 'Unregistered Business',
+      subtitle: 'Business that has not been registered under GST',
+    ),
+    const GstTreatmentOption(
+      title: 'Registered Business - Composition',
+      subtitle: 'Business registered under the GST Composition Scheme',
+    ),
+    const GstTreatmentOption(
+      title: 'Consumer',
+      subtitle: 'Regular customer who is not registered under GST',
+    ),
+  ];
+  bool _autoGenerateCustomerNumber = true;
+  String _customerNumberPrefix = 'CUS-';
   AppSettingsModel _settings = const AppSettingsModel();
   StagedOrderModel? _currentOrder;
 
@@ -151,6 +1028,7 @@ class SalesDataService extends ChangeNotifier {
         address: '12 Vijayanagar Bus Stand',
         beat: 'VELACHERY -1',
         tier: CustomerTier.tier3,
+        isAssigned: false,
         creditLimit: 60000,
         createdAt: today.subtract(const Duration(days: 7)),
       ),
@@ -164,6 +1042,7 @@ class SalesDataService extends ChangeNotifier {
         address: '18 Gandhi Salai, Near Market',
         beat: 'KANCHIPURAM',
         tier: CustomerTier.tier2,
+        isAssigned: true,
         creditLimit: 110000,
         createdAt: today.subtract(const Duration(days: 6)),
       ),
@@ -177,6 +1056,7 @@ class SalesDataService extends ChangeNotifier {
         address: '92 Nellukara Street',
         beat: 'KANCHIPURAM',
         tier: CustomerTier.tier3,
+        isAssigned: false,
         creditLimit: 50000,
         createdAt: today.subtract(const Duration(days: 5)),
       ),
@@ -190,6 +1070,7 @@ class SalesDataService extends ChangeNotifier {
         address: '7 Long Bazaar Street',
         beat: 'VELLORE',
         tier: CustomerTier.tier2,
+        isAssigned: false,
         creditLimit: 75000,
         createdAt: today.subtract(const Duration(days: 4)),
       ),
@@ -203,6 +1084,7 @@ class SalesDataService extends ChangeNotifier {
         address: '104 GST Main Road',
         beat: 'CHENGALPATTU',
         tier: CustomerTier.tier3,
+        isAssigned: false,
         creditLimit: 80000,
         createdAt: today.subtract(const Duration(days: 2)),
       ),
@@ -311,11 +1193,161 @@ class SalesDataService extends ChangeNotifier {
   }
 
   DateTime get now => _clock();
+
+  /// Monday 00:00 of the week containing [date].
+  DateTime startOfWeek(DateTime date) {
+    final d = AppFormatters.dateOnly(date);
+    return d.subtract(Duration(days: d.weekday - DateTime.monday));
+  }
+
+  /// Date range for Monday–Sunday week at [weekOffset] (`0` = this week, `-1` = last week).
+  DateTimeRange weekRangeForOffset(int weekOffset) {
+    final baseMonday = startOfWeek(_clock()).add(Duration(days: weekOffset * 7));
+    return DateTimeRange(
+      start: baseMonday,
+      end: baseMonday.add(const Duration(days: 6)),
+    );
+  }
+
+  /// Date range for calendar month at [monthOffset] (`0` = this month, `-1` = last month).
+  DateTimeRange monthRangeForOffset(int monthOffset) {
+    final ref = _clock();
+    final firstOfMonth = DateTime(ref.year, ref.month + monthOffset, 1);
+    final lastOfMonth = DateTime(firstOfMonth.year, firstOfMonth.month + 1, 0);
+    return DateTimeRange(start: firstOfMonth, end: lastOfMonth);
+  }
+
+  /// Calculates the active employee's earned incentives from invoiced (`OrderStatus.invoice`)
+  /// orders within [range] (using linked invoice issue date when present).
+  SalespersonIncentiveSummary currentEmployeeIncentiveInRange(
+    DateTimeRange range,
+  ) {
+    final productQty = <String, int>{};
+    final productEarned = <String, double>{};
+    final productMap = <String, ProductModel>{};
+
+    int orderCount = 0;
+    int unitCount = 0;
+    double totalEarned = 0.0;
+
+    for (final order in _orders) {
+      if (order.status != OrderStatus.invoice) continue;
+      final inv = invoiceByOrderId(order.id);
+      final creditedAt = inv?.issuedAt ?? order.createdAt;
+      if (!AppFormatters.isWithinRange(creditedAt, range)) continue;
+
+      orderCount++;
+      for (final item in order.items) {
+        final qty = item.quantity;
+        final earned = qty * item.product.incentivePerUnit;
+        unitCount += qty;
+        totalEarned += earned;
+        productMap[item.product.id] = item.product;
+        productQty[item.product.id] = (productQty[item.product.id] ?? 0) + qty;
+        productEarned[item.product.id] =
+            (productEarned[item.product.id] ?? 0.0) + earned;
+      }
+    }
+
+    final breakdowns = productMap.values.map((prod) {
+      return IncentiveProductBreakdown(
+        product: prod,
+        quantitySold: productQty[prod.id] ?? 0,
+        earnedAmount: productEarned[prod.id] ?? 0.0,
+      );
+    }).toList()
+      ..sort((a, b) => b.earnedAmount.compareTo(a.earnedAmount));
+
+    return SalespersonIncentiveSummary(
+      id: _currentEmployee.id,
+      name: _currentEmployee.name,
+      earnedAmount: totalEarned,
+      orderCount: orderCount,
+      unitCount: unitCount,
+      isCurrentUser: true,
+      productBreakdowns: List.unmodifiable(breakdowns),
+    );
+  }
+
+  /// Ranked salesperson leaderboard for [range] (e-invoiced orders, Mon–Sun weeks).
+  /// Includes active employee's live invoiced orders and peer salesperson activity in the current week/month.
+  List<SalespersonIncentiveSummary> incentiveLeaderboardForRange(
+    DateTimeRange range,
+  ) {
+    final mine = currentEmployeeIncentiveInRange(range);
+    final entries = <SalespersonIncentiveSummary>[mine];
+
+    // Peer salesperson e-invoiced orders active on today's date (current week/month only)
+    final today = AppFormatters.dateOnly(_clock());
+    if (AppFormatters.isWithinRange(today, range)) {
+      entries.add(
+        const SalespersonIncentiveSummary(
+          id: 'emp-siva',
+          name: 'Siva',
+          earnedAmount: 2600.0,
+          orderCount: 2,
+          unitCount: 16,
+          isCurrentUser: false,
+        ),
+      );
+    }
+
+    // If neither the current employee nor peers earned anything in this period, return empty list
+    final hasAny = entries.any((e) => e.earnedAmount > 0.01);
+    if (!hasAny) return const [];
+
+    entries.sort((a, b) {
+      final cmp = b.earnedAmount.compareTo(a.earnedAmount);
+      if (cmp != 0) return cmp;
+      return b.unitCount.compareTo(a.unitCount);
+    });
+    return List.unmodifiable(entries);
+  }
   DateTimeRange get selectedRange => _selectedRange;
   bool get isAuthenticated => _isAuthenticated;
   EmployeeModel get currentEmployee => _currentEmployee;
   List<ProductModel> get products => List.unmodifiable(_products);
   List<CustomerModel> get customers => List.unmodifiable(_customers);
+  bool get autoGenerateCustomerNumber => _autoGenerateCustomerNumber;
+  String get customerNumberPrefix => _customerNumberPrefix;
+  String previewNextCustomerNumber([String? prefix]) {
+    final resolvedPrefix =
+        (prefix == null || prefix.trim().isEmpty) ? _customerNumberPrefix : prefix.trim();
+    return '$resolvedPrefix${_customerSequence.toString().padLeft(5, '0')}';
+  }
+
+  String get nextCustomerNumber => previewNextCustomerNumber();
+
+  List<GstTreatmentOption> get gstTreatments =>
+      List.unmodifiable(_gstTreatments);
+
+  void addGstTreatment(
+    String name, {
+    String subtitle = 'Custom GST treatment',
+  }) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return;
+    final exists = _gstTreatments.any(
+      (opt) => opt.title.toLowerCase() == trimmed.toLowerCase(),
+    );
+    if (exists) return;
+    _gstTreatments.add(
+      GstTreatmentOption(title: trimmed, subtitle: subtitle),
+    );
+    notifyListeners();
+  }
+
+  void updateCustomerNumberPreferences({
+    required bool autoGenerate,
+    required String prefix,
+  }) {
+    _autoGenerateCustomerNumber = autoGenerate;
+    final cleaned = prefix.trim();
+    if (cleaned.isNotEmpty) {
+      _customerNumberPrefix = cleaned;
+    }
+    notifyListeners();
+  }
 
   List<String> get beats {
     final ordered = <String>[...defaultBeats];
@@ -363,6 +1395,44 @@ class SalesDataService extends ChangeNotifier {
 
   int get pendingInvoicesCount =>
       _invoices.where((inv) => outstandingForInvoice(inv) > 0.01).length;
+
+  /// Effective due date for [invoice].
+  DateTime dueDateForInvoice(InvoiceModel invoice) => invoice.effectiveDueDate;
+
+  /// Number of days [invoice] is overdue relative to [_clock()], or `0` if not overdue or settled.
+  int overdueDaysForInvoice(InvoiceModel invoice) {
+    if (outstandingForInvoice(invoice) <= 0.01) return 0;
+    final todayDate = AppFormatters.dateOnly(_clock());
+    final dueDateOnly = AppFormatters.dateOnly(dueDateForInvoice(invoice));
+    final diff = todayDate.difference(dueDateOnly).inDays;
+    return diff > 0 ? diff : 0;
+  }
+
+  /// Unpaid or partially paid invoices past their due date, sorted most overdue first.
+  List<InvoiceModel> get overdueInvoices {
+    final list = _invoices
+        .where((inv) =>
+            outstandingForInvoice(inv) > 0.01 &&
+            overdueDaysForInvoice(inv) > 0)
+        .toList();
+    list.sort(
+      (a, b) =>
+          overdueDaysForInvoice(b).compareTo(overdueDaysForInvoice(a)),
+    );
+    return List.unmodifiable(list);
+  }
+
+  /// Sum of remaining balances across all [overdueInvoices].
+  double get totalOverdueAmount => overdueInvoices.fold<double>(
+        0.0,
+        (sum, inv) => sum + outstandingForInvoice(inv),
+      );
+
+  bool isOverdueInvoiceUnread(String invoiceId) =>
+      !_readOverdueInvoiceIds.contains(invoiceId);
+
+  int get unreadOverdueInvoicesCount =>
+      overdueInvoices.where((inv) => isOverdueInvoiceUnread(inv.id)).length;
 
   double invoiceOutstandingForCustomer(String customerId) {
     return invoicesForCustomer(customerId).fold<double>(
@@ -492,40 +1562,144 @@ class SalesDataService extends ChangeNotifier {
 
   CustomerModel addCustomer({
     required String shopName,
+    String? customerCode,
     String contactName = '',
     required String phone,
+    String workPhone = '',
     String city = '',
+    String state = '',
     String address = '',
     String pinCode = '',
     String beat = 'TARAMANI -1',
     CustomerTier tier = CustomerTier.tier1,
+    bool hasTier = true,
+    bool isAssigned = true,
+    String customerType = 'Business',
+    String salutation = '',
+    String firstName = '',
+    String lastName = '',
+    String companyName = '',
     String gstTreatment = 'Unregistered Business',
     String gstin = '',
+    String businessLegalName = '',
+    String pan = '',
+    String taxPreference = 'Taxable',
+    String currency = 'INR - Indian Rupee',
+    String accountsReceivable = 'Accounts Receivable',
+    double openingBalance = 0,
     double creditLimit = 50000,
+    String paymentTerms = 'Due on Receipt',
+    String payWithin = 'Same day (on receipt)',
+    String billingAttention = '',
+    String billingCountry = 'India',
+    String billingStreet2 = '',
+    String billingPhone = '',
+    String billingFax = '',
+    bool shippingSameAsBilling = false,
+    String shippingAttention = '',
+    String shippingCountry = 'India',
+    String shippingAddress = '',
+    String shippingStreet2 = '',
+    String shippingCity = '',
+    String shippingState = '',
+    String shippingPinCode = '',
+    String shippingPhone = '',
+    String shippingFax = '',
+    String shippingMapLocation = '',
+    String remarks = '',
+    String locationPin = '',
+    List<CustomerContactPerson> contactPersons = const [],
+    List<String> documentNames = const [],
   }) {
     final resolvedBeat = beat.trim().isEmpty ? 'TARAMANI -1' : beat.trim();
-    final code = 'CUS-${(_customerSequence++).toString().padLeft(5, '0')}';
+    final seqCode =
+        '$_customerNumberPrefix${(_customerSequence++).toString().padLeft(5, '0')}';
+    final resolvedCode =
+        (customerCode != null && customerCode.trim().isNotEmpty)
+            ? customerCode.trim()
+            : seqCode;
+    final resolvedContact = contactName.trim().isNotEmpty
+        ? contactName.trim()
+        : [salutation, firstName, lastName]
+            .where((p) => p.trim().isNotEmpty)
+            .map((p) => p.trim())
+            .join(' ');
     final customer = CustomerModel(
       id: 'cust-${DateTime.now().microsecondsSinceEpoch}',
-      customerCode: code,
+      customerCode: resolvedCode,
       shopName: shopName.trim(),
-      contactName: contactName.trim(),
+      contactName: resolvedContact,
       phone: phone.trim(),
+      workPhone: workPhone.trim(),
       city: city.trim().isEmpty ? resolvedBeat : city.trim(),
+      state: state.trim(),
       address: address.trim(),
       pinCode: pinCode.trim(),
       beat: resolvedBeat,
       tier: tier,
+      hasTier: hasTier,
+      isAssigned: isAssigned,
+      customerType: customerType,
+      salutation: salutation.trim(),
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      companyName: companyName.trim(),
       gstTreatment: gstTreatment.trim().isEmpty
           ? 'Unregistered Business'
           : gstTreatment.trim(),
       gstin: gstin.trim(),
+      businessLegalName: businessLegalName.trim(),
+      pan: pan.trim(),
+      taxPreference: taxPreference,
+      currency: currency,
+      accountsReceivable: accountsReceivable,
+      openingBalance: openingBalance,
       creditLimit: creditLimit,
+      paymentTerms: paymentTerms,
+      payWithin: payWithin,
+      billingAttention: billingAttention.trim(),
+      billingCountry: billingCountry,
+      billingStreet2: billingStreet2.trim(),
+      billingPhone: billingPhone.trim(),
+      billingFax: billingFax.trim(),
+      shippingSameAsBilling: shippingSameAsBilling,
+      shippingAttention: shippingAttention.trim(),
+      shippingCountry: shippingCountry,
+      shippingAddress: shippingAddress.trim(),
+      shippingStreet2: shippingStreet2.trim(),
+      shippingCity: shippingCity.trim(),
+      shippingState: shippingState.trim(),
+      shippingPinCode: shippingPinCode.trim(),
+      shippingPhone: shippingPhone.trim(),
+      shippingFax: shippingFax.trim(),
+      shippingMapLocation: shippingMapLocation.trim(),
+      remarks: remarks.trim(),
+      locationPin: locationPin.trim(),
+      contactPersons: List.unmodifiable(contactPersons),
+      documentNames: List.unmodifiable(documentNames),
       createdAt: _clock(),
     );
     _customers.insert(0, customer);
     notifyListeners();
     return customer;
+  }
+
+  CustomerModel updateCustomer(CustomerModel updated) {
+    final index = _customers.indexWhere((c) => c.id == updated.id);
+    if (index == -1) return updated;
+    _customers[index] = updated;
+    for (int i = 0; i < _orders.length; i++) {
+      if (_orders[i].customer.id == updated.id) {
+        _orders[i] = _orders[i].copyWith(customer: updated);
+      }
+    }
+    for (int i = 0; i < _invoices.length; i++) {
+      if (_invoices[i].customer.id == updated.id) {
+        _invoices[i] = _invoices[i].copyWith(customer: updated);
+      }
+    }
+    notifyListeners();
+    return updated;
   }
 
   void stageCurrentOrder({
@@ -708,6 +1882,12 @@ class SalesDataService extends ChangeNotifier {
     return payment;
   }
 
+  void markOverdueInvoiceRead(String invoiceId) {
+    if (_readOverdueInvoiceIds.add(invoiceId)) {
+      notifyListeners();
+    }
+  }
+
   void markNotificationRead(String id) {
     final index = _notifications.indexWhere((n) => n.id == id);
     if (index == -1 || _notifications[index].isRead) return;
@@ -718,6 +1898,9 @@ class SalesDataService extends ChangeNotifier {
   void markAllNotificationsRead() {
     for (int i = 0; i < _notifications.length; i++) {
       _notifications[i] = _notifications[i].copyWith(isRead: true);
+    }
+    for (final inv in overdueInvoices) {
+      _readOverdueInvoiceIds.add(inv.id);
     }
     notifyListeners();
   }

@@ -117,7 +117,7 @@ class ProfileScreen extends StatelessWidget {
                 Icon(
                   Icons.settings_outlined,
                   size: 20,
-                  color: AppColors.brandGoldDeep,
+                  color: AppColors.brandForestGreen,
                 ),
                 SizedBox(width: 12),
                 Expanded(
@@ -182,7 +182,7 @@ class _InfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 19, color: AppColors.brandGoldDeep),
+        Icon(icon, size: 19, color: AppColors.brandForestGreen),
         const SizedBox(width: 12),
         Expanded(
           child: Column(

@@ -7,6 +7,7 @@ import '../../services/sales_data_service.dart';
 import '../../shared/components/ant_card.dart';
 import '../../shared/components/ant_input.dart';
 import '../../shared/widgets/giant_merchants_logo.dart';
+import '../../shared/widgets/gold_diamond_pattern.dart';
 
 /// Animated sign-in screen featuring the Giant Merchants logo with a golden
 /// breathing aura and staggered entrance transitions.
@@ -112,7 +113,7 @@ class _LoginScreenState extends State<LoginScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.brandBlack,
+      backgroundColor: AppColors.brandDarkForestGreen,
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -121,13 +122,22 @@ class _LoginScreenState extends State<LoginScreen>
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF0A0A0A),
-              Color(0xFF191611),
-              Color(0xFF0A0A0A),
+              AppColors.brandDarkForestGreen,
+              AppColors.brandForestGreen,
+              AppColors.brandDarkForestGreen,
             ],
           ),
         ),
-        child: SafeArea(
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GoldDiamondPattern(
+                opacity: 0.16,
+                cellSize: 32,
+                diamondRadius: 10.5,
+              ),
+            ),
+            SafeArea(
           child: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpacing.lg),
@@ -148,9 +158,9 @@ class _LoginScreenState extends State<LoginScreen>
                               boxShadow: [
                                 BoxShadow(
                                   color: Color.fromRGBO(
-                                    201,
-                                    151,
-                                    46,
+                                    233,
+                                    198,
+                                    109,
                                     0.18 + (0.20 * t),
                                   ),
                                   blurRadius: 18 + (14 * t),
@@ -261,11 +271,15 @@ class _LoginScreenState extends State<LoginScreen>
                                 child: ElevatedButton(
                                   onPressed: _isSubmitting ? null : _signIn,
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.brandGoldLight,
+                                    backgroundColor: AppColors.brandForestGreen,
                                     disabledBackgroundColor:
-                                        AppColors.brandGoldBorder,
-                                    foregroundColor: AppColors.brandBlack,
+                                        AppColors.brandDarkForestGreen,
+                                    foregroundColor: Colors.white,
                                     elevation: 0,
+                                    side: const BorderSide(
+                                      color: AppColors.brandGold,
+                                      width: 1,
+                                    ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(10),
                                     ),
@@ -284,7 +298,8 @@ class _LoginScreenState extends State<LoginScreen>
                                                 child:
                                                     CircularProgressIndicator(
                                                   strokeWidth: 2,
-                                                  color: AppColors.brandBlack,
+                                                  color:
+                                                      AppColors.brandGoldLight,
                                                 ),
                                               ),
                                               SizedBox(width: 10),
@@ -293,7 +308,7 @@ class _LoginScreenState extends State<LoginScreen>
                                                 style: TextStyle(
                                                   fontSize: 14.5,
                                                   fontWeight: FontWeight.w600,
-                                                  color: AppColors.brandBlack,
+                                                  color: Colors.white,
                                                 ),
                                               ),
                                             ],
@@ -303,19 +318,25 @@ class _LoginScreenState extends State<LoginScreen>
                                             mainAxisAlignment:
                                                 MainAxisAlignment.center,
                                             children: [
-                                              Text(
-                                                'Enter Sales Dashboard',
-                                                style: TextStyle(
-                                                  fontSize: 14.5,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: AppColors.brandBlack,
+                                              Flexible(
+                                                child: Text(
+                                                  'Enter Sales Dashboard',
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: 14.5,
+                                                    fontWeight: FontWeight.w700,
+                                                    color: Colors.white,
+                                                  ),
                                                 ),
                                               ),
                                               SizedBox(width: 8),
                                               Icon(
                                                 Icons.arrow_forward_rounded,
                                                 size: 18,
-                                                color: AppColors.brandBlack,
+                                                color:
+                                                    AppColors.brandGoldLight,
                                               ),
                                             ],
                                           ),
@@ -332,6 +353,8 @@ class _LoginScreenState extends State<LoginScreen>
               ),
             ),
           ),
+        ),
+          ],
         ),
       ),
     );

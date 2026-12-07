@@ -104,7 +104,7 @@ class OrderCard extends StatelessWidget {
         return const _StatusVisual(
           icon: Icons.send_outlined,
           iconBg: AppColors.brandGoldSurface,
-          iconColor: AppColors.brandGoldDeep,
+          iconColor: AppColors.brandForestGreen,
           tagTone: AntTagTone.gold,
         );
       case OrderStatus.draft:
@@ -117,8 +117,8 @@ class OrderCard extends StatelessWidget {
       case OrderStatus.outForDelivery:
         return const _StatusVisual(
           icon: Icons.directions_car_outlined,
-          iconBg: Color(0xFFFFF4E5),
-          iconColor: Color(0xFFE06D1F),
+          iconBg: AppColors.colorWarningBg,
+          iconColor: AppColors.colorWarning,
           tagTone: AntTagTone.warning,
         );
       case OrderStatus.invoice:

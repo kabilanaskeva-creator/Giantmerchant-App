@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
+import '../../shared/widgets/gold_diamond_pattern.dart';
 
 /// Branded launch splash screen referencing the centered emblem + title +
 /// subtitle + loader composition, themed with Giant Merchants Black & Gold.
@@ -81,7 +82,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.brandBlack,
+      backgroundColor: AppColors.brandDarkForestGreen,
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -90,13 +91,22 @@ class _SplashScreenState extends State<SplashScreen>
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF0A0A0A),
-              Color(0xFF191611),
-              Color(0xFF0B0B0B),
+              AppColors.brandDarkForestGreen,
+              AppColors.brandForestGreen,
+              AppColors.brandDarkForestGreen,
             ],
           ),
         ),
-        child: SafeArea(
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: GoldDiamondPattern(
+                opacity: 0.16,
+                cellSize: 32,
+                diamondRadius: 10.5,
+              ),
+            ),
+            SafeArea(
           child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -110,7 +120,7 @@ class _SplashScreenState extends State<SplashScreen>
                       height: 108,
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: AppColors.pureBlack,
+                        color: AppColors.brandDarkForestGreen,
                         borderRadius: BorderRadius.circular(26),
                         border: Border.all(
                           color: AppColors.brandGold,
@@ -118,7 +128,7 @@ class _SplashScreenState extends State<SplashScreen>
                         ),
                         boxShadow: const [
                           BoxShadow(
-                            color: Color(0x45C9972E),
+                            color: Color(0x45E9C66D),
                             blurRadius: 28,
                             spreadRadius: 2,
                           ),
@@ -136,7 +146,7 @@ class _SplashScreenState extends State<SplashScreen>
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) {
                             return Container(
-                              color: AppColors.pureBlack,
+                              color: AppColors.brandDarkForestGreen,
                               alignment: Alignment.center,
                               child: const Text(
                                 'GM',
@@ -203,6 +213,8 @@ class _SplashScreenState extends State<SplashScreen>
               ],
             ),
           ),
+        ),
+          ],
         ),
       ),
     );

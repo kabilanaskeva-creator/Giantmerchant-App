@@ -71,35 +71,38 @@ class _InvoiceDetailsScreenState extends State<InvoiceDetailsScreen> {
                   vertical: 14,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF5F5),
+                  color: AppColors.colorErrorBg,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.colorErrorBorder),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Outstanding',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: AppColors.colorTextTertiary,
-                            fontWeight: FontWeight.w500,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Outstanding',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColors.colorTextTertiary,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          AppFormatters.formatCurrency(outstanding),
-                          style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFFCF2E2E),
+                          const SizedBox(height: 4),
+                          Text(
+                            AppFormatters.formatCurrency(outstanding),
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.colorError,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     ElevatedButton.icon(
                       key: const Key('invoice_detail_record_payment_btn'),
                       onPressed: () {
@@ -110,7 +113,7 @@ class _InvoiceDetailsScreenState extends State<InvoiceDetailsScreen> {
                         );
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFFF4D4F),
+                        backgroundColor: AppColors.colorError,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(
@@ -340,7 +343,7 @@ class _TaxInvoiceSheetCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: AppColors.brandBlack,
+                                color: AppColors.brandForestGreen,
                                 width: 1.5,
                               ),
                             ),
@@ -349,7 +352,7 @@ class _TaxInvoiceSheetCard extends StatelessWidget {
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 13,
-                                color: AppColors.brandBlack,
+                                color: AppColors.brandForestGreen,
                               ),
                             ),
                           ),
@@ -363,7 +366,7 @@ class _TaxInvoiceSheetCard extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w800,
-                                    color: AppColors.brandBlack,
+                                    color: AppColors.brandForestGreen,
                                   ),
                                 ),
                                 Text(
@@ -385,7 +388,7 @@ class _TaxInvoiceSheetCard extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.brandBlack,
+                                  color: AppColors.brandForestGreen,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -820,7 +823,7 @@ class _TaxInvoiceSheetCard extends StatelessWidget {
                                             child: const Icon(
                                               Icons.qr_code_2_rounded,
                                               size: 42,
-                                              color: AppColors.brandBlack,
+                                              color: AppColors.brandForestGreen,
                                             ),
                                           ),
                                         ],
@@ -888,7 +891,7 @@ class _TaxInvoiceSheetCard extends StatelessWidget {
                   width: 108,
                   padding: const EdgeInsets.symmetric(vertical: 3),
                   color: isPending
-                      ? const Color(0xFFCF2E2E)
+                      ? AppColors.colorError
                       : AppColors.colorSuccess,
                   alignment: Alignment.center,
                   child: Text(

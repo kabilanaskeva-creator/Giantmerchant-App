@@ -155,7 +155,7 @@ class _OrderHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.brandBlack,
+      color: AppColors.brandForestGreen,
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
@@ -167,7 +167,7 @@ class _OrderHeroCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x1F000000),
+                color: Color(0x1F043B29),
                 blurRadius: 12,
                 offset: Offset(0, 4),
               ),
@@ -182,7 +182,7 @@ class _OrderHeroCard extends StatelessWidget {
                     child: Text(
                       '${order.orderNumber} · ${AppFormatters.formatSlashDate(order.createdAt)}',
                       style: const TextStyle(
-                        color: Color(0xFFA3A3A3),
+                        color: AppColors.colorTextOnDarkSubtle,
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
                       ),
@@ -195,7 +195,7 @@ class _OrderHeroCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: order.status == OrderStatus.sent
-                          ? const Color(0xFF172554)
+                          ? AppColors.brandDarkForestGreen
                           : null,
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -203,7 +203,7 @@ class _OrderHeroCard extends StatelessWidget {
                         ? const Text(
                             'Sent',
                             style: TextStyle(
-                              color: Color(0xFF93C5FD),
+                              color: AppColors.brandGoldLight,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -219,7 +219,7 @@ class _OrderHeroCard extends StatelessWidget {
               Text(
                 order.customer.shopName,
                 style: const TextStyle(
-                  color: AppColors.brandGold,
+                  color: AppColors.brandGoldLight,
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
                 ),
@@ -228,13 +228,13 @@ class _OrderHeroCard extends StatelessWidget {
               Text(
                 '${order.customer.beat} · $itemCount item${itemCount == 1 ? '' : 's'}',
                 style: const TextStyle(
-                  color: Color(0xFFA3A3A3),
+                  color: AppColors.colorTextOnDarkMuted,
                   fontSize: 13,
                 ),
               ),
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 14),
-                child: Divider(height: 1, color: Color(0xFF2B2B2B)),
+                child: Divider(height: 1, color: AppColors.brandForestBorder),
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -242,14 +242,14 @@ class _OrderHeroCard extends StatelessWidget {
                   const Text(
                     'Order total',
                     style: TextStyle(
-                      color: Color(0xFFA3A3A3),
+                      color: AppColors.colorTextOnDarkMuted,
                       fontSize: 13.5,
                     ),
                   ),
                   Text(
                     AppFormatters.formatCurrency(order.totalAmount),
                     style: const TextStyle(
-                      color: AppColors.brandGold,
+                      color: AppColors.brandGoldLight,
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
                     ),
@@ -384,7 +384,7 @@ class _StepNode extends StatelessWidget {
               icon,
               size: 19,
               color: isActive
-                  ? AppColors.brandBlack
+                  ? AppColors.brandDarkForestGreen
                   : AppColors.colorTextQuaternary,
             ),
           ),
@@ -475,7 +475,7 @@ class _TabPill extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 11),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFE9C46A) : Colors.transparent,
+          color: selected ? AppColors.brandGold : Colors.transparent,
           borderRadius: BorderRadius.circular(9),
         ),
         child: Text(
@@ -483,7 +483,9 @@ class _TabPill extends StatelessWidget {
           style: TextStyle(
             fontSize: 13.5,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: AppColors.colorTextHeading,
+            color: selected
+                ? AppColors.brandDarkForestGreen
+                : AppColors.colorTextHeading,
           ),
         ),
       ),
@@ -553,7 +555,7 @@ class _SalesOrderSheetCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: AppColors.brandBlack,
+                                color: AppColors.brandForestGreen,
                                 width: 1.5,
                               ),
                             ),
@@ -562,7 +564,7 @@ class _SalesOrderSheetCard extends StatelessWidget {
                               style: TextStyle(
                                 fontWeight: FontWeight.w800,
                                 fontSize: 13,
-                                color: AppColors.brandBlack,
+                                color: AppColors.brandForestGreen,
                               ),
                             ),
                           ),
@@ -576,7 +578,7 @@ class _SalesOrderSheetCard extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w800,
-                                    color: AppColors.brandBlack,
+                                    color: AppColors.brandForestGreen,
                                   ),
                                 ),
                                 Text(
@@ -598,7 +600,7 @@ class _SalesOrderSheetCard extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.brandBlack,
+                                  color: AppColors.brandForestGreen,
                                 ),
                               ),
                               const SizedBox(height: 2),
@@ -990,7 +992,7 @@ class _SalesOrderSheetCard extends StatelessWidget {
                   child: Container(
                     width: 118,
                     padding: const EdgeInsets.symmetric(vertical: 3),
-                    color: const Color(0xFF1677FF),
+                    color: AppColors.brandForestGreen,
                     alignment: Alignment.center,
                     child: Text(
                       _ribbonText,
@@ -1203,7 +1205,7 @@ class _OrderSummaryTabCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.brandGoldDeep,
+                        color: AppColors.brandForestGreen,
                       ),
                     ),
                   ),

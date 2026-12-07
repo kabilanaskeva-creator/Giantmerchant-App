@@ -145,7 +145,7 @@ class _PushNotificationOverlayWidgetState
                       vertical: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.brandBlack,
+                      color: AppColors.brandForestGreen,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: AppColors.brandGold,
@@ -153,7 +153,7 @@ class _PushNotificationOverlayWidgetState
                       ),
                       boxShadow: const [
                         BoxShadow(
-                          color: Color(0x3D000000),
+                          color: Color(0x3D043B29),
                           blurRadius: 16,
                           offset: Offset(0, 6),
                         ),
@@ -180,7 +180,7 @@ class _PushNotificationOverlayWidgetState
                                   Text(
                                     'Giant Merchants',
                                     style: TextStyle(
-                                      color: AppColors.brandGold,
+                                      color: AppColors.brandGoldLight,
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -189,7 +189,7 @@ class _PushNotificationOverlayWidgetState
                                   Text(
                                     '· now',
                                     style: TextStyle(
-                                      color: Color(0xFFA3A3A3),
+                                      color: AppColors.colorTextOnDarkSubtle,
                                       fontSize: 11,
                                     ),
                                   ),
@@ -210,7 +210,7 @@ class _PushNotificationOverlayWidgetState
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  color: Color(0xFFD4D4D4),
+                                  color: AppColors.colorTextOnDarkMuted,
                                   fontSize: 12,
                                   height: 1.3,
                                 ),
@@ -229,7 +229,7 @@ class _PushNotificationOverlayWidgetState
                           icon: const Icon(
                             Icons.close_rounded,
                             size: 16,
-                            color: Color(0xFFA3A3A3),
+                            color: AppColors.colorTextOnDarkSubtle,
                           ),
                         ),
                       ],

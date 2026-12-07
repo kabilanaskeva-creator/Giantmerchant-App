@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
+import '../../core/utils/formatters.dart';
 import '../../services/sales_data_service.dart';
 import '../../shared/widgets/giant_merchants_app_bar.dart';
 import '../../shared/widgets/giant_merchants_drawer.dart';
 import '../customers/add_customer_screen.dart';
 import '../customers/customers_screen.dart';
+import '../incentives/incentive_ranking_screen.dart';
+import '../incentives/my_incentives_screen.dart';
+import '../incentives/widgets/dashboard_incentive_card.dart';
 import '../notifications/notifications_screen.dart';
 import '../orders/my_orders_screen.dart';
 import '../orders/new_order_screen.dart';
@@ -59,6 +63,9 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final service = SalesScope.of(context);
     final metrics = service.metrics;
+    final currentMonthRange = service.monthRangeForOffset(0);
+    final currentMonthIncentive =
+        service.currentEmployeeIncentiveInRange(currentMonthRange);
 
     final content = SafeArea(
       top: !embedded,
@@ -93,6 +100,14 @@ class DashboardScreen extends StatelessWidget {
                   _push(context, const MyOrdersScreen());
                 }
               },
+            ),
+            const SizedBox(height: AppSpacing.md),
+            DashboardIncentiveCard(
+              monthLabel: AppFormatters.formatShortMonth(service.now),
+              earnedAmount: currentMonthIncentive.earnedAmount,
+              onIncentiveTap: () => _push(context, const MyIncentivesScreen()),
+              onRankingTap: () =>
+                  _push(context, const IncentiveRankingScreen()),
             ),
             const SizedBox(height: AppSpacing.lg),
             TodaySummarySection(

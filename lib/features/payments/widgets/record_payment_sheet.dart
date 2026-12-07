@@ -205,7 +205,7 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
                       color: selected
-                          ? AppColors.brandGoldDeep
+                          ? AppColors.brandForestGreen
                           : AppColors.colorTextSecondary,
                     ),
                     onSelected: (_) => setState(() => _mode = mode),

@@ -100,7 +100,7 @@ class _CustomerTierDropdownState extends State<CustomerTierDropdown> {
               boxShadow: _isOpen
                   ? const [
                       BoxShadow(
-                        color: Color(0x26C9972E),
+                        color: Color(0x26E9C66D),
                         blurRadius: 4,
                         spreadRadius: 0.5,
                       ),
@@ -269,7 +269,7 @@ class _CustomerTierDropdownState extends State<CustomerTierDropdown> {
                             ),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? const Color(0xFFFFFBEB)
+                                  ? AppColors.brandGoldSurface
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(8),
                             ),

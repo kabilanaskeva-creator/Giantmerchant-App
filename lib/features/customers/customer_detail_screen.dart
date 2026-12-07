@@ -16,6 +16,8 @@ import '../invoices/invoice_details_screen.dart';
 import '../orders/new_order_screen.dart';
 import '../orders/order_details_screen.dart';
 import '../payments/widgets/record_payment_dialog.dart';
+import 'add_customer_screen.dart';
+import 'widgets/customer_location_sheet.dart';
 
 /// Customer Details screen showing dark shop hero card, Outstanding / Available
 /// credit KPIs, GST/Address/Mobile info, Create Sales Order action, and Ordered
@@ -93,6 +95,20 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
       appBar: GiantMerchantsAppBar(
         title: customer.shopName,
         showLogo: false,
+        actions: [
+          IconButton(
+            key: const Key('edit_customer_btn'),
+            tooltip: 'Edit Customer',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => AddCustomerScreen(existingCustomer: customer),
+                ),
+              );
+            },
+            icon: const Icon(Icons.edit_outlined, size: 20),
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -102,6 +118,10 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
             _CustomerHeroCard(
               customer: customer,
               initials: _twoLetterInitials(customer.shopName),
+              onLocationTap: () => CustomerLocationSheet.show(
+                context,
+                customer: customer,
+              ),
             ),
             const SizedBox(height: AppSpacing.md),
             Row(
@@ -126,10 +146,10 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                 Expanded(
                   child: _CustomerKpiMiniCard(
                     icon: Icons.credit_card_outlined,
-                    iconBg: const Color(0xFFF3E8FF),
-                    iconColor: const Color(0xFF7C3AED),
+                    iconBg: AppColors.brandForestSurface,
+                    iconColor: AppColors.brandForestGreen,
                     value: AppFormatters.formatCurrency(availableCredit),
-                    valueColor: const Color(0xFF7C3AED),
+                    valueColor: AppColors.brandForestGreen,
                     label: 'Available credit',
                   ),
                 ),
@@ -162,8 +182,8 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE9C46A),
-                    foregroundColor: AppColors.brandBlack,
+                    backgroundColor: AppColors.brandForestGreen,
+                    foregroundColor: AppColors.brandGoldLight,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -206,7 +226,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                             style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF991B1B),
+                              color: AppColors.colorError,
                             ),
                           ),
                           SizedBox(height: 2),
@@ -214,7 +234,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                             'This customer is not in any tier – ask the office to add them.',
                             style: TextStyle(
                               fontSize: 12.5,
-                              color: Color(0xFFB91C1C),
+                              color: AppColors.colorError,
                             ),
                           ),
                         ],
@@ -271,10 +291,12 @@ class _CustomerHeroCard extends StatelessWidget {
   const _CustomerHeroCard({
     required this.customer,
     required this.initials,
+    required this.onLocationTap,
   });
 
   final CustomerModel customer;
   final String initials;
+  final VoidCallback onLocationTap;
 
   @override
   Widget build(BuildContext context) {
@@ -282,7 +304,7 @@ class _CustomerHeroCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: AppColors.brandBlack,
+        color: AppColors.brandForestGreen,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -293,13 +315,13 @@ class _CustomerHeroCard extends StatelessWidget {
             height: 56,
             alignment: Alignment.center,
             decoration: const BoxDecoration(
-              color: Color(0xFFE5BA5B),
+              color: AppColors.brandGold,
               shape: BoxShape.circle,
             ),
             child: Text(
               initials,
               style: const TextStyle(
-                color: AppColors.brandBlack,
+                color: AppColors.brandDarkForestGreen,
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
               ),
@@ -313,18 +335,32 @@ class _CustomerHeroCard extends StatelessWidget {
                 Text(
                   customer.shopName,
                   style: const TextStyle(
-                    color: AppColors.brandGold,
+                    color: AppColors.brandGoldLight,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 3),
-                Text(
-                  '${customer.customerCode} · ${customer.beat}',
-                  style: const TextStyle(
-                    color: Color(0xFFA3A3A3),
-                    fontSize: 12.5,
-                  ),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.location_on_outlined,
+                      size: 13.5,
+                      color: AppColors.brandGoldLight,
+                    ),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        '${customer.customerCode} · ${customer.beat}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.colorTextOnDarkMuted,
+                          fontSize: 12.5,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 8),
                 if (customer.hasTier)
@@ -334,13 +370,13 @@ class _CustomerHeroCard extends StatelessWidget {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE5BA5B),
+                      color: AppColors.brandGold,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       customer.tier.label,
                       style: const TextStyle(
-                        color: AppColors.brandBlack,
+                        color: AppColors.brandDarkForestGreen,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
                       ),
@@ -353,19 +389,56 @@ class _CustomerHeroCard extends StatelessWidget {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF451A1A),
+                      color: const Color(0xFF5C1A22),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Text(
                       'No tier',
                       style: TextStyle(
-                        color: Color(0xFFFCA5A5),
+                        color: Color(0xFFFFB4BC),
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
               ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          InkWell(
+            key: const Key('customer_hero_location_btn'),
+            onTap: onLocationTap,
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: const BoxDecoration(
+                      color: AppColors.brandGold,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.location_on_outlined,
+                      size: 22,
+                      color: AppColors.brandDarkForestGreen,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  const Text(
+                    'Location',
+                    style: TextStyle(
+                      color: AppColors.brandGoldLight,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -468,7 +541,7 @@ class _CustomerInfoCard extends StatelessWidget {
           ),
           const Divider(height: 1, color: AppColors.colorBorderSecondary),
           _InfoLineRow(
-            icon: Icons.home_outlined,
+            icon: Icons.location_on_outlined,
             label: 'Address',
             value: fullAddress.isNotEmpty ? fullAddress : '—',
           ),
@@ -484,7 +557,7 @@ class _CustomerInfoCard extends StatelessWidget {
               icon: const Icon(
                 Icons.copy_rounded,
                 size: 16,
-                color: AppColors.brandGoldDeep,
+                color: AppColors.brandForestGreen,
               ),
             ),
           ),
@@ -520,7 +593,7 @@ class _InfoLineRow extends StatelessWidget {
               color: AppColors.brandGoldSurface,
               borderRadius: BorderRadius.circular(9),
             ),
-            child: Icon(icon, size: 17, color: AppColors.brandGoldDeep),
+            child: Icon(icon, size: 17, color: AppColors.brandForestGreen),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -635,7 +708,7 @@ class _CustomerTabItem extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFE9C46A) : Colors.transparent,
+          color: selected ? AppColors.brandGold : Colors.transparent,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Stack(
@@ -646,10 +719,12 @@ class _CustomerTabItem extends StatelessWidget {
               children: [
                 Text(
                   '$count',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.colorTextHeading,
+                    color: selected
+                        ? AppColors.brandDarkForestGreen
+                        : AppColors.colorTextHeading,
                   ),
                 ),
                 const SizedBox(height: 1),
@@ -659,7 +734,7 @@ class _CustomerTabItem extends StatelessWidget {
                     fontSize: 12,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     color: selected
-                        ? AppColors.colorTextHeading
+                        ? AppColors.brandDarkForestGreen
                         : AppColors.colorTextTertiary,
                   ),
                 ),
@@ -740,7 +815,7 @@ class _OrderedTabList extends StatelessWidget {
       case OrderStatus.draft:
         return AppColors.colorTextSecondary;
       case OrderStatus.outForDelivery:
-        return const Color(0xFFEA580C);
+        return AppColors.colorWarning;
       case OrderStatus.invoice:
         return AppColors.colorSuccess;
     }
@@ -980,11 +1055,69 @@ class _InvoicesTabSection extends StatelessWidget {
                                     ),
                                   ),
                                   const SizedBox(height: 4),
-                                  AntTag(
-                                    label: isPending ? 'Outstanding' : 'Paid',
-                                    tone: isPending
-                                        ? AntTagTone.error
-                                        : AntTagTone.success,
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      AntTag(
+                                        label:
+                                            isPending ? 'Outstanding' : 'Paid',
+                                        tone: isPending
+                                            ? AntTagTone.error
+                                            : AntTagTone.success,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      InkWell(
+                                        key: Key(
+                                          'edit_invoice_${invoice.invoiceNumber}',
+                                        ),
+                                        onTap: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute<void>(
+                                              builder: (_) =>
+                                                  InvoiceDetailsScreen(
+                                                invoiceId: invoice.id,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        borderRadius: BorderRadius.circular(6),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 7,
+                                            vertical: 3,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.brandGoldSurface,
+                                            borderRadius:
+                                                BorderRadius.circular(6),
+                                            border: Border.all(
+                                              color: AppColors.brandGoldBorder,
+                                            ),
+                                          ),
+                                          child: const Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Icon(
+                                                Icons.edit_outlined,
+                                                size: 12,
+                                                color:
+                                                    AppColors.brandForestGreen,
+                                              ),
+                                              SizedBox(width: 3),
+                                              Text(
+                                                'Edit',
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: AppColors
+                                                      .brandForestGreen,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -1000,7 +1133,7 @@ class _InvoicesTabSection extends StatelessWidget {
                             vertical: 10,
                           ),
                           decoration: const BoxDecoration(
-                            color: Color(0xFFFFF1F2),
+                            color: AppColors.colorErrorBg,
                             border: Border(
                               top: BorderSide(color: AppColors.colorErrorBorder),
                             ),
@@ -1008,20 +1141,26 @@ class _InvoicesTabSection extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                'Outstanding ${AppFormatters.formatCurrency(outstanding)}',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: Color(0xFFB91C1C),
+                              Expanded(
+                                child: Text(
+                                  'Outstanding ${AppFormatters.formatCurrency(outstanding)}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.colorError,
+                                  ),
                                 ),
                               ),
+                              const SizedBox(width: 8),
                               ElevatedButton.icon(
                                 onPressed: () =>
                                     onRecordPayment(invoice, outstanding),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFFE5BA5B),
-                                  foregroundColor: AppColors.brandBlack,
+                                  backgroundColor: AppColors.brandGold,
+                                  foregroundColor:
+                                      AppColors.brandDarkForestGreen,
                                   elevation: 0,
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 12,

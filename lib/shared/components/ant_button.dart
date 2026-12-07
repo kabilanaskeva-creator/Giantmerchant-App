@@ -31,7 +31,13 @@ class AntButton extends StatelessWidget {
           Icon(icon, size: 17),
           const SizedBox(width: 8),
         ],
-        Text(label),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
       ],
     );
 
@@ -41,7 +47,7 @@ class AntButton extends StatelessWidget {
         button = ElevatedButton(
           onPressed: onPressed,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.brandBlack,
+            backgroundColor: AppColors.brandForestGreen,
             foregroundColor: AppColors.brandGoldLight,
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
@@ -60,7 +66,7 @@ class AntButton extends StatelessWidget {
           onPressed: onPressed,
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.brandGold,
-            foregroundColor: AppColors.brandBlack,
+            foregroundColor: AppColors.brandDarkForestGreen,
             elevation: 0,
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
             shape: RoundedRectangleBorder(

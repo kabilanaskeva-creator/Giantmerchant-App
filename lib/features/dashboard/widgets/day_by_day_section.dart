@@ -35,7 +35,7 @@ class DayByDaySection extends StatelessWidget {
               ? TextButton(
                   onPressed: onResetToToday,
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.brandGoldDeep,
+                    foregroundColor: AppColors.brandForestGreen,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     minimumSize: const Size(0, 32),
                   ),
@@ -87,14 +87,19 @@ class _DailySummaryCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                AppFormatters.formatReadableDate(summary.date),
-                style: const TextStyle(
-                  color: AppColors.colorTextHeading,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Text(
+                  AppFormatters.formatReadableDate(summary.date),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.colorTextHeading,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Row(
                 children: [
                   if (summary.placedOrders.isNotEmpty)
@@ -127,7 +132,7 @@ class _DailySummaryCard extends StatelessWidget {
                   const Icon(
                     Icons.shopping_cart_outlined,
                     size: 16,
-                    color: AppColors.brandGoldDeep,
+                    color: AppColors.brandForestGreen,
                   ),
                   const SizedBox(width: 8),
                   Expanded(

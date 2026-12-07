@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../core/constants/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../models/customer_model.dart';
 import '../../../models/product_model.dart';
@@ -79,7 +78,7 @@ class _CatalogProductCardState extends State<CatalogProductCard> {
       cardBorder = AppColors.colorError;
       cardBorderWidth = 1.3;
     } else if (isSelected) {
-      cardBg = const Color(0xFFFFFDF5);
+      cardBg = AppColors.brandGoldSurface;
       cardBorder = AppColors.brandGold;
       cardBorderWidth = 1.2;
     } else {
@@ -89,7 +88,7 @@ class _CatalogProductCardState extends State<CatalogProductCard> {
     }
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.sm),
+      padding: const EdgeInsets.all(9),
       decoration: BoxDecoration(
         color: cardBg,
         borderRadius: BorderRadius.circular(10),
@@ -102,21 +101,21 @@ class _CatalogProductCardState extends State<CatalogProductCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 52,
-            height: 52,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(
-              color: const Color(0xFFF7F8FA),
-              borderRadius: BorderRadius.circular(8),
+              color: AppColors.colorBgLayout,
+              borderRadius: BorderRadius.circular(7),
               border: Border.all(color: AppColors.colorBorderSecondary),
             ),
             alignment: Alignment.center,
             child: const Icon(
               Icons.image_outlined,
-              size: 24,
+              size: 18,
               color: AppColors.colorTextQuaternary,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,105 +123,124 @@ class _CatalogProductCardState extends State<CatalogProductCard> {
                 Text(
                   widget.product.name,
                   style: const TextStyle(
-                    fontSize: 14.5,
+                    fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                     color: AppColors.colorText,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 1),
                 Text(
                   widget.showSku
                       ? 'SKU: ${widget.product.sku} · MRP ${AppFormatters.formatCurrency(widget.product.mrp)}'
                       : 'MRP ${AppFormatters.formatCurrency(widget.product.mrp)}',
                   style: const TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 10.5,
                     color: AppColors.colorTextTertiary,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
                 Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
+                  spacing: 5,
+                  runSpacing: 3,
                   children: [
                     AntTag(
                       label:
                           '${widget.customerTier.label} · ${AppFormatters.formatCurrency(widget.lowestAllowedRate)}',
                       tone: AntTag.toneForTier(widget.customerTier),
+                      fontSize: 10,
                     ),
                     if (isBelowLimit)
                       const AntTag(
                         label: 'Lowest Price Alert',
                         tone: AntTagTone.error,
+                        fontSize: 10,
                       ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Wrap(
-                        spacing: 6,
-                        runSpacing: 4,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
+                const SizedBox(height: 6),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final priceAndStock = Wrap(
+                      spacing: 5,
+                      runSpacing: 2,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          AppFormatters.formatCurrency(
+                            widget.product.sellingPrice,
+                          ),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.colorText,
+                          ),
+                        ),
+                        if (hasDiscount)
                           Text(
                             AppFormatters.formatCurrency(
-                              widget.product.sellingPrice,
+                              widget.product.unitPrice,
                             ),
                             style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.colorText,
+                              fontSize: 11,
+                              color: AppColors.colorTextTertiary,
+                              decoration: TextDecoration.lineThrough,
                             ),
                           ),
-                          if (hasDiscount)
-                            Text(
-                              AppFormatters.formatCurrency(
-                                widget.product.unitPrice,
-                              ),
-                              style: const TextStyle(
-                                fontSize: 12.5,
-                                color: AppColors.colorTextTertiary,
-                                decoration: TextDecoration.lineThrough,
-                              ),
-                            ),
-                          Text(
-                            'Stock: ${widget.product.stockQuantity} ${widget.product.unit}',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.colorSuccess,
-                            ),
+                        Text(
+                          'Stock: ${widget.product.stockQuantity} ${widget.product.unit}',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.colorSuccess,
                           ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    _QuantityStepper(
+                        ),
+                      ],
+                    );
+
+                    final stepper = _QuantityStepper(
                       quantity: widget.quantity,
                       onDecrement: widget.quantity > 0
                           ? () => widget.onQuantityChanged(widget.quantity - 1)
                           : null,
                       onIncrement: () =>
                           widget.onQuantityChanged(widget.quantity + 1),
-                    ),
-                  ],
+                    );
+
+                    if (constraints.maxWidth < 200) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          priceAndStock,
+                          const SizedBox(height: 6),
+                          stepper,
+                        ],
+                      );
+                    }
+
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(child: priceAndStock),
+                        const SizedBox(width: 6),
+                        stepper,
+                      ],
+                    );
+                  },
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Row(
                   children: [
                     const Text(
                       'Rate',
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 11.5,
                         color: AppColors.colorTextTertiary,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 6),
                     SizedBox(
-                      width: 96,
-                      height: 32,
+                      width: 78,
+                      height: 28,
                       child: TextFormField(
                         key: ValueKey('rate_input_${widget.product.id}'),
                         controller: _rateController,
@@ -242,7 +260,7 @@ class _CatalogProductCardState extends State<CatalogProductCard> {
                           }
                         },
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
                           color: isBelowLimit
                               ? AppColors.colorError
@@ -251,8 +269,8 @@ class _CatalogProductCardState extends State<CatalogProductCard> {
                         decoration: InputDecoration(
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
+                            horizontal: 8,
+                            vertical: 5,
                           ),
                           fillColor: AppColors.colorBgContainer,
                           border: OutlineInputBorder(
@@ -283,15 +301,27 @@ class _CatalogProductCardState extends State<CatalogProductCard> {
                         ),
                       ),
                     ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Lowest ${AppFormatters.formatCurrency(widget.lowestAllowedRate)} · ${widget.customerTier.label}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          color: AppColors.colorTextTertiary,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
                 if (isBelowLimit) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 5),
                   Row(
                     children: [
                       const Icon(
                         Icons.error_outline_rounded,
-                        size: 14,
+                        size: 13,
                         color: AppColors.colorError,
                       ),
                       const SizedBox(width: 4),
@@ -299,7 +329,7 @@ class _CatalogProductCardState extends State<CatalogProductCard> {
                         child: Text(
                           'Edited amount is below ${widget.customerTier.label} limit (${AppFormatters.formatCurrency(widget.lowestAllowedRate)})',
                           style: const TextStyle(
-                            fontSize: 11.5,
+                            fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: AppColors.colorError,
                           ),
@@ -308,14 +338,6 @@ class _CatalogProductCardState extends State<CatalogProductCard> {
                     ],
                   ),
                 ],
-                const SizedBox(height: 6),
-                Text(
-                  'Lowest ${AppFormatters.formatCurrency(widget.lowestAllowedRate)} · ${widget.customerTier.label}',
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.colorTextTertiary,
-                  ),
-                ),
               ],
             ),
           ),
@@ -346,9 +368,9 @@ class _QuantityStepper extends StatelessWidget {
           onTap: onDecrement,
         ),
         Container(
-          width: 44,
-          height: 30,
-          margin: const EdgeInsets.symmetric(horizontal: 4),
+          width: 34,
+          height: 26,
+          margin: const EdgeInsets.symmetric(horizontal: 3),
           decoration: BoxDecoration(
             color: AppColors.colorBgContainer,
             borderRadius: BorderRadius.circular(6),
@@ -358,7 +380,7 @@ class _QuantityStepper extends StatelessWidget {
           child: Text(
             quantity.toString(),
             style: const TextStyle(
-              fontSize: 13,
+              fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppColors.colorText,
             ),
@@ -391,8 +413,8 @@ class _StepperSquareButton extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(6),
         child: Container(
-          width: 30,
-          height: 30,
+          width: 26,
+          height: 26,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(6),
             border: Border.all(color: AppColors.colorBorder),
@@ -400,7 +422,7 @@ class _StepperSquareButton extends StatelessWidget {
           alignment: Alignment.center,
           child: Icon(
             icon,
-            size: 16,
+            size: 14,
             color: onTap != null
                 ? AppColors.colorText
                 : AppColors.colorTextQuaternary,

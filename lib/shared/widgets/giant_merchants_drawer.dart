@@ -27,7 +27,7 @@ class GiantMerchantsDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Drawer(
       width: 288,
-      backgroundColor: AppColors.colorBgContainer,
+      backgroundColor: AppColors.brandForestGreen,
       child: Column(
         children: [
           _DrawerBrandHeader(employee: employee),
@@ -86,7 +86,7 @@ class GiantMerchantsDrawer extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(),
+          const Divider(color: AppColors.brandForestBorder),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.sm,
@@ -99,8 +99,8 @@ class GiantMerchantsDrawer extends StatelessWidget {
                 _DrawerMenuTile(
                   icon: Icons.logout_rounded,
                   label: 'Sign Out',
-                  iconColor: AppColors.colorError,
-                  textColor: AppColors.colorError,
+                  iconColor: const Color(0xFFFF8A95),
+                  textColor: const Color(0xFFFFB4BC),
                   onTap: () {
                     Navigator.of(context).pop();
                     onSignOutTap();
@@ -111,7 +111,7 @@ class GiantMerchantsDrawer extends StatelessWidget {
                   '${AppStrings.brandFullTitle} • v1.0.0',
                   style: TextStyle(
                     fontSize: 10.5,
-                    color: AppColors.colorTextTertiary,
+                    color: AppColors.colorTextOnDarkSubtle,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -134,7 +134,7 @@ class _DrawerBrandHeader extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
-        color: AppColors.brandBlack,
+        color: AppColors.brandDarkForestGreen,
         border: Border(
           bottom: BorderSide(color: AppColors.brandGold, width: 2),
         ),
@@ -182,19 +182,19 @@ class _DrawerBrandHeader extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 decoration: BoxDecoration(
-                  color: AppColors.heroDarkBg,
+                  color: AppColors.brandForestGreen,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: const Color(0xFF2D2820)),
+                  border: Border.all(color: AppColors.brandForestBorder),
                 ),
                 child: Row(
                   children: [
                     CircleAvatar(
                       radius: 15,
-                      backgroundColor: AppColors.brandGoldLight,
+                      backgroundColor: AppColors.brandGold,
                       child: Text(
                         employee.initial,
                         style: const TextStyle(
-                          color: AppColors.brandBlack,
+                          color: AppColors.brandDarkForestGreen,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),
@@ -252,7 +252,7 @@ class _DrawerSectionLabel extends StatelessWidget {
         style: const TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
-          color: AppColors.colorTextTertiary,
+          color: AppColors.colorTextOnDarkSubtle,
           letterSpacing: 0.7,
         ),
       ),
@@ -279,32 +279,34 @@ class _DrawerMenuTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeIconColor =
-        iconColor ?? (isSelected ? AppColors.brandGoldDeep : AppColors.navInactive);
-    final activeTextColor =
-        textColor ?? (isSelected ? AppColors.brandGoldDeep : AppColors.colorTextBody);
+    final activeIconColor = iconColor ??
+        (isSelected
+            ? AppColors.brandDarkForestGreen
+            : AppColors.brandGoldLight);
+    final activeTextColor = textColor ??
+        (isSelected ? AppColors.brandDarkForestGreen : Colors.white);
 
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 2),
-      decoration: BoxDecoration(
-        color: isSelected ? AppColors.brandGoldSurface : Colors.transparent,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Material(
+        color: isSelected ? AppColors.brandGold : Colors.transparent,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-      ),
-      child: ListTile(
-        dense: true,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
-        ),
-        leading: Icon(icon, size: 20, color: activeIconColor),
-        title: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13.5,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: activeTextColor,
+        child: ListTile(
+          dense: true,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
           ),
+          leading: Icon(icon, size: 20, color: activeIconColor),
+          title: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13.5,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              color: activeTextColor,
+            ),
+          ),
+          onTap: onTap,
         ),
-        onTap: onTap,
       ),
     );
   }

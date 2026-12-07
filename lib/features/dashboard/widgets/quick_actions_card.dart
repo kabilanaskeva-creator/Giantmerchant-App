@@ -79,7 +79,7 @@ class _QuickActionItem extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: AppColors.brandGoldSurface,
+                  color: AppColors.brandForestGreen,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                   border: Border.all(
                     color: AppColors.brandGoldBorder,
@@ -89,7 +89,7 @@ class _QuickActionItem extends StatelessWidget {
                 alignment: Alignment.center,
                 child: Icon(
                   icon,
-                  color: AppColors.brandGoldDeep,
+                  color: AppColors.brandGoldLight,
                   size: 22,
                 ),
               ),

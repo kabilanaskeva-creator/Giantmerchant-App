@@ -48,6 +48,7 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
   ];
 
   final _formKey = GlobalKey<FormState>();
+  final _depositFieldKey = GlobalKey<FormFieldState<String>>();
   late final TextEditingController _amountController;
   final _referenceController = TextEditingController();
   final _notesController = TextEditingController();
@@ -171,7 +172,7 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
                     vertical: 10,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFAFAFA),
+                    color: AppColors.colorBgLayout,
                     borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
                     border: Border.all(color: AppColors.colorBorderSecondary),
                   ),
@@ -300,8 +301,8 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
                     ElevatedButton(
                       onPressed: _submit,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.brandGold,
-                        foregroundColor: AppColors.brandBlack,
+                        backgroundColor: AppColors.brandForestGreen,
+                        foregroundColor: Colors.white,
                         elevation: 0,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 18,
@@ -471,7 +472,6 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
         _requiredLabel('Payment Mode'),
         const SizedBox(height: 6),
         DropdownButtonFormField<PaymentMode>(
-          key: ValueKey(_mode),
           initialValue: _mode,
           isExpanded: true,
           decoration: InputDecoration(
@@ -523,7 +523,7 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
         _requiredLabel('Deposit To'),
         const SizedBox(height: 6),
         DropdownButtonFormField<String>(
-          key: ValueKey(_depositTo),
+          key: _depositFieldKey,
           initialValue: _depositTo,
           isExpanded: true,
           decoration: InputDecoration(

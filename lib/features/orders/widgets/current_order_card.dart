@@ -50,7 +50,7 @@ class CurrentOrderCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: const Color(0xFFFDF9EC),
+        color: AppColors.brandGoldSurface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.brandGoldBorder, width: 1.2),
         boxShadow: const [
@@ -148,7 +148,7 @@ class CurrentOrderCard extends StatelessWidget {
                   child: Icon(
                     Icons.copy_rounded,
                     size: 15,
-                    color: AppColors.brandGoldDeep,
+                    color: AppColors.brandForestGreen,
                   ),
                 ),
               ),
@@ -340,7 +340,7 @@ class CurrentOrderCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF991B1B),
+                            color: AppColors.colorError,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -349,7 +349,7 @@ class CurrentOrderCard extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 12.5,
                             height: 1.35,
-                            color: Color(0xFF7F1D1D),
+                            color: AppColors.colorError,
                           ),
                         ),
                       ],
@@ -432,13 +432,13 @@ class CurrentOrderCard extends StatelessWidget {
                           height: 15,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: AppColors.brandBlack,
+                            color: AppColors.brandDarkForestGreen,
                           ),
                         )
                       : const Icon(
                           Icons.send_outlined,
                           size: 16,
-                          color: AppColors.brandBlack,
+                          color: AppColors.brandDarkForestGreen,
                         ),
                   label: Text(
                     isSendingApproval
@@ -446,10 +446,10 @@ class CurrentOrderCard extends StatelessWidget {
                         : 'Send for Approval',
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE5BA5B),
+                    backgroundColor: AppColors.brandGold,
                     disabledBackgroundColor: AppColors.brandGoldSurface,
-                    foregroundColor: AppColors.brandBlack,
-                    disabledForegroundColor: AppColors.brandBlack,
+                    foregroundColor: AppColors.brandDarkForestGreen,
+                    disabledForegroundColor: AppColors.brandDarkForestGreen,
                     elevation: 0,
                     padding: const EdgeInsets.symmetric(horizontal: 18),
                     shape: RoundedRectangleBorder(
@@ -496,12 +496,12 @@ class CurrentOrderCard extends StatelessWidget {
                       icon: const Icon(
                         Icons.send_outlined,
                         size: 16,
-                        color: AppColors.brandBlack,
+                        color: AppColors.brandGoldLight,
                       ),
                       label: const Text('Place Order'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.brandGoldLight,
-                        foregroundColor: AppColors.brandBlack,
+                        backgroundColor: AppColors.brandForestGreen,
+                        foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),

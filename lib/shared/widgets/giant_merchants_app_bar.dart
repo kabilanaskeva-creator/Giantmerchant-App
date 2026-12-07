@@ -3,6 +3,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../components/ant_badge.dart';
 import 'giant_merchants_logo.dart';
+import 'gold_diamond_pattern.dart';
 
 /// Top AppBar matching the Giant Merchants obsidian bar with gold bottom line,
 /// exact circular logo emblem, title, and Ant Design notification bell badge.
@@ -11,6 +12,7 @@ class GiantMerchantsAppBar extends StatelessWidget
   const GiantMerchantsAppBar({
     super.key,
     this.title = AppStrings.appTitle,
+    this.titleWidget,
     this.showLogo = true,
     this.showMenuButton = false,
     this.notificationCount = 0,
@@ -22,6 +24,7 @@ class GiantMerchantsAppBar extends StatelessWidget
   });
 
   final String title;
+  final Widget? titleWidget;
   final bool showLogo;
   final bool showMenuButton;
   final int notificationCount;
@@ -41,14 +44,24 @@ class GiantMerchantsAppBar extends StatelessWidget
     final showLeadingBack = !hasDrawer && canPop;
 
     return Material(
-      color: AppColors.brandBlack,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      color: AppColors.brandForestGreen,
+      child: Stack(
         children: [
-          AppBar(
-            backgroundColor: AppColors.brandBlack,
-            elevation: 0,
-            automaticallyImplyLeading: showLeadingBack,
+          const Positioned.fill(
+            child: GoldDiamondPattern(
+              opacity: 0.20,
+              cellSize: 26,
+              diamondRadius: 8.5,
+              showTopHairline: true,
+            ),
+          ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppBar(
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                automaticallyImplyLeading: showLeadingBack,
             leading: hasDrawer
                 ? Builder(
                     builder: (ctx) => IconButton(
@@ -90,16 +103,17 @@ class GiantMerchantsAppBar extends StatelessWidget
                   const SizedBox(width: 10),
                 ],
                 Flexible(
-                  child: Text(
-                    title,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
+                  child: titleWidget ??
+                      Text(
+                        title,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
                 ),
               ],
             ),
@@ -127,6 +141,8 @@ class GiantMerchantsAppBar extends StatelessWidget
             height: 2,
             width: double.infinity,
             color: AppColors.brandGold,
+          ),
+            ],
           ),
         ],
       ),

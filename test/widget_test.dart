@@ -3,14 +3,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sales_employee_app/core/theme/app_theme.dart';
 import 'package:sales_employee_app/main.dart';
 import 'package:sales_employee_app/models/customer_model.dart';
+import 'package:sales_employee_app/models/order_model.dart';
 import 'package:sales_employee_app/services/sales_data_service.dart';
 
 void main() {
   DateTime fixedAfternoon() => DateTime(2026, 11, 28, 15, 24);
 
+  void useMobileViewport(WidgetTester tester) {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+  }
+
   testWidgets(
-      'Home dashboard has clean sidebar without Additional section and default Tier 1-3 + Order Buffer limits active',
+      'Home dashboard has 5-slot footer navigation and default Tier 1-3 + Order Buffer limits active',
       (WidgetTester tester) async {
+    useMobileViewport(tester);
     expect(
       AppTheme.lightTheme.textTheme.bodyMedium?.fontFamily,
       AppTheme.defaultFontFamily,
@@ -41,9 +52,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // App bar title, hamburger menu, badge count, and exact logo image widget
+    // App bar title, notification badge count, and exact logo image widget
     expect(find.text('Giant Merchants'), findsOneWidget);
-    expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.menu_rounded), findsNothing);
     expect(find.text('1'), findsOneWidget);
     expect(find.byType(Image), findsOneWidget);
 
@@ -56,18 +67,21 @@ void main() {
     // Quick actions
     expect(find.text('New Order'), findsOneWidget);
     expect(find.text('Add Customer'), findsOneWidget);
-    expect(find.text('Customers'), findsOneWidget);
+    expect(find.text('Customers'), findsWidgets);
     expect(find.text('My Orders'), findsOneWidget);
 
-    // Bottom navigation footer must not appear on Home dashboard
-    expect(find.text('Sales Order'), findsNothing);
-    expect(find.text('Orders'), findsNothing);
-    expect(find.text('Profile'), findsNothing);
+    // 5-slot footer navigation appears with Home, Customers, Sales Order, Orders, Profile
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Sales Order'), findsOneWidget);
+    expect(find.text('Orders'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
 
-    // Today KPI section and date range
+    // Dashboard Incentive & Ranking summary strip + Today KPI section
+    expect(find.text('Incentive · Nov'), findsOneWidget);
+    expect(find.text('Ranking'), findsOneWidget);
     expect(find.text('Today'), findsOneWidget);
     expect(find.text('28/11/26'), findsNWidgets(2));
-    expect(find.text('₹0.00'), findsNWidgets(2));
+    expect(find.text('₹0.00'), findsNWidgets(3));
     expect(find.text('0 orders placed'), findsOneWidget);
     expect(find.text('Collected (0)'), findsOneWidget);
     expect(find.text('0'), findsOneWidget);
@@ -80,26 +94,7 @@ void main() {
     // Attendance must not appear anywhere
     expect(find.textContaining('Attendance'), findsNothing);
 
-    // Open hamburger menu drawer: only WORKSPACE + Sign Out remain (no ADDITIONAL or Settings)
-    await tester.tap(find.byIcon(Icons.menu_rounded));
-    await tester.pumpAndSettle();
-
-    expect(find.text('WORKSPACE'), findsOneWidget);
-    expect(find.text('Home'), findsOneWidget);
-    expect(find.text('Sales Order'), findsOneWidget);
-    expect(find.text('Customers'), findsWidgets);
-    expect(find.text('Orders'), findsOneWidget);
-    expect(find.text('Profile'), findsOneWidget);
-    expect(find.text('Sign Out'), findsOneWidget);
-
-    expect(find.text('ADDITIONAL'), findsNothing);
-    expect(find.text('Notifications'), findsNothing);
-    expect(find.text('Settings'), findsNothing);
-    expect(find.text('Collected Payments'), findsNothing);
-    expect(find.text('Record Payment'), findsNothing);
-    expect(find.textContaining('Attendance'), findsNothing);
-
-    // Close drawer via Profile -> verify Profile & default Order Buffer settings
+    // Tap Profile in footer -> verify Profile & default Order Buffer settings
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('App Settings & Preferences'));
@@ -116,6 +111,7 @@ void main() {
   testWidgets(
       'New Sales Order searchable dropdown shows Tier 1-3 tags and expands inline catalog',
       (WidgetTester tester) async {
+    useMobileViewport(tester);
     final service = SalesDataService(
       clock: fixedAfternoon,
       initialAuthenticated: true,
@@ -135,7 +131,29 @@ void main() {
     expect(find.text('Customer'), findsOneWidget);
     expect(find.text('Select customer in TARAMANI -1'), findsOneWidget);
     expect(find.text('+ Add new customer'), findsOneWidget);
-    expect(find.text('Take Order'), findsOneWidget);
+    expect(find.text('Shop by category'), findsOneWidget);
+    expect(find.byKey(const Key('shop_category_cookies')), findsOneWidget);
+    expect(find.byKey(const Key('shop_category_Rice & Grains')), findsOneWidget);
+    expect(find.byKey(const Key('shop_category_Oils & Ghee')), findsOneWidget);
+    expect(find.byKey(const Key('shop_category_Spices & Masala')), findsOneWidget);
+    expect(find.byKey(const Key('shop_category_Beverages')), findsOneWidget);
+    expect(find.byKey(const Key('take_order_btn')), findsNothing);
+
+    // Toggle category Search icon -> shows category search bar and filters live
+    expect(find.byKey(const Key('category_search_input')), findsNothing);
+    await tester.tap(find.byKey(const Key('category_search_toggle_btn')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('category_search_input')), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('category_search_input')),
+      'rice',
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('shop_category_Rice & Grains')), findsOneWidget);
+    expect(find.byKey(const Key('shop_category_cookies')), findsNothing);
+    await tester.tap(find.byKey(const Key('category_search_toggle_btn')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('shop_category_cookies')), findsOneWidget);
 
     // Switch Beat to VELACHERY -1 (3) to verify Tier 1, Tier 2, Tier 3 tags
     await tester.tap(find.text('TARAMANI -1 (1)'));
@@ -162,14 +180,48 @@ void main() {
     await tester.tap(find.text('Sri Murugan Stores (TARAMANI -1)'));
     await tester.pumpAndSettle();
 
-    // Selecting customer immediately shows inline catalog UI with ₹198.00 discounted price & ₹200.00 strikethrough
+    // Selecting customer shows Tier notice and Order limit exceeded banner, Take Order still waits for category
     expect(
       find.text('Tier 1 customer – Tier 1 lowest prices apply'),
       findsOneWidget,
     );
     expect(find.text('Order limit exceeded'), findsOneWidget);
+    expect(find.byKey(const Key('take_order_btn')), findsNothing);
+
+    // Select cookies category -> Take Order button appears
+    await tester.ensureVisible(find.byKey(const Key('shop_category_cookies')));
+    await tester.tap(find.byKey(const Key('shop_category_cookies')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('take_order_btn')), findsOneWidget);
+
+    // Tap Take Order -> navigates to split-pane TakeOrderScreen
+    await tester.ensureVisible(find.byKey(const Key('take_order_btn')));
+    await tester.tap(find.byKey(const Key('take_order_btn')));
+    await tester.pumpAndSettle();
+
+    // Header shows Category + Change category without customer name; Left rail shows All + subcategory Cream Cookies
+    expect(find.text('Sri Murugan Stores · TARAMANI -1'), findsNothing);
     expect(find.text('cookies'), findsOneWidget);
-    expect(find.text('1 products'), findsOneWidget);
+    expect(find.byKey(const Key('change_category_btn')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('change_category_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('All Categories'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('shop_category_cookies')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('category_rail_all')), findsOneWidget);
+    expect(
+      find.byKey(const Key('category_rail_Cream Cookies')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('category_rail_Choco & Butter')),
+      findsOneWidget,
+    );
+    expect(find.text('All'), findsOneWidget);
+    expect(find.text('Cream Cookies'), findsOneWidget);
+    expect(find.text('Choco & Butter'), findsOneWidget);
+    expect(find.text('5 items'), findsNWidgets(2));
     expect(find.text('borbon'), findsOneWidget);
     expect(find.text('SKU: 123 · MRP ₹20.00'), findsOneWidget);
     expect(find.text('Tier 1 · ₹180.00'), findsOneWidget);
@@ -177,6 +229,18 @@ void main() {
     expect(find.text('₹200.00'), findsOneWidget);
     expect(find.text('Stock: 200 box'), findsOneWidget);
     expect(find.text('Mark Order'), findsOneWidget);
+
+    // Tap Cream Cookies subcategory on the left rail -> filters items, and test collapse/expand arrow
+    await tester.tap(find.byKey(const Key('category_rail_Cream Cookies')));
+    await tester.pumpAndSettle();
+    expect(find.text('borbon'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('category_rail_toggle_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Categories'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('category_rail_toggle_btn')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('category_rail_all')), findsOneWidget);
 
     // Increment borbon quantity to 4 -> ₹831.60 (4 * 198 = 792 + incl. GST ₹39.60)
     for (int i = 0; i < 4; i++) {
@@ -234,7 +298,7 @@ void main() {
 
     // Arrives on OrderDetailsScreen (ORD-00002) with Sales order & Summary tabs
     expect(find.text('ORD-00002'), findsOneWidget);
-    expect(find.text('GIANT MERCHANTS'), findsOneWidget);
+    expect(find.text('GIANT MERCHANTS'), findsWidgets);
     expect(find.text('Sales order'), findsOneWidget);
     expect(find.text('Summary'), findsOneWidget);
     await tester.tap(find.text('Summary'));
@@ -245,7 +309,7 @@ void main() {
     // Clicking top-left < (or Android back) from OrderDetailsScreen opens CustomerDetailsScreen directly on Invoice tab
     await tester.tap(find.byIcon(Icons.chevron_left_rounded));
     await tester.pumpAndSettle();
-    expect(find.text('Sri Murugan Stores'), findsOneWidget);
+    expect(find.text('Sri Murugan Stores'), findsWidgets);
     expect(find.text('Create Sales Order'), findsOneWidget);
     expect(find.text('Ordered'), findsOneWidget);
     expect(find.text('Invoice'), findsOneWidget);
@@ -270,7 +334,9 @@ void main() {
     expect(find.text('INV-00002'), findsOneWidget);
     expect(find.text('Record Payment'), findsWidgets);
 
-    // System back from pushed screen goes back to Dashboard (never exits app)
+    // System back from MyOrders goes to NewOrderScreen -> back again goes to Dashboard
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.text('Good afternoon,'), findsOneWidget);
@@ -307,6 +373,7 @@ void main() {
 
   testWidgets('Adding Tier 2 customer updates Beat count and selects Tier 2 pricing',
       (WidgetTester tester) async {
+    useMobileViewport(tester);
     final service = SalesDataService(
       clock: fixedAfternoon,
       initialAuthenticated: true,
@@ -322,14 +389,19 @@ void main() {
     await tester.tap(find.text('+ Add new customer'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Shop / Customer name'), findsOneWidget);
-    expect(find.text('Mobile'), findsOneWidget);
-    expect(find.text('+91'), findsOneWidget);
-    expect(find.text('Beat / Area'), findsOneWidget);
+    expect(find.text('New Customer'), findsOneWidget);
+    expect(find.text('Customer Tier'), findsOneWidget);
+    expect(find.text('Customer Type'), findsOneWidget);
+    expect(find.text('Primary Contact'), findsOneWidget);
+    expect(find.text('Display Name'), findsOneWidget);
+    expect(find.text('Customer Number'), findsOneWidget);
+    expect(find.text('Beat'), findsOneWidget);
+    expect(find.text('Phone'), findsOneWidget);
+    expect(find.text('+91'), findsNWidgets(2));
+    expect(find.text('Other Details'), findsOneWidget);
     expect(find.text('GST Treatment'), findsOneWidget);
     expect(find.text('Unregistered Business'), findsOneWidget);
-    expect(find.text('Address'), findsOneWidget);
-    expect(find.text('Pin code'), findsOneWidget);
+    expect(find.text('Address'), findsWidgets);
 
     await tester.enterText(
       find.byKey(const Key('add_customer_shop_input')),
@@ -342,6 +414,23 @@ void main() {
       ),
       '9876543210',
     );
+
+    // Select Tier 2 in Customer Tier dropdown
+    await tester.ensureVisible(find.text('Tier 1'));
+    await tester.tap(find.text('Tier 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tier 2').last);
+    await tester.pumpAndSettle();
+
+    // Switch to Address tab -> verify Billing & Shipping Address + Map Location -> fill Address & Pin code
+    await tester.ensureVisible(find.text('Address').first);
+    await tester.tap(find.text('Address').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Billing Address'), findsOneWidget);
+    expect(find.text('Shipping Address'), findsOneWidget);
+    expect(find.text('Same as billing address'), findsOneWidget);
+    expect(find.text('Map Location'), findsNWidgets(2));
+
     await tester.enterText(
       find.byKey(const Key('add_customer_address_input')),
       '12 Taramani Main Road',
@@ -351,29 +440,43 @@ void main() {
       '600113',
     );
 
-    await tester.ensureVisible(find.text('Tier 1'));
-    await tester.tap(find.text('Tier 1'));
+    // Switch to Contact Persons tab -> verify inline row + Add Contact Person button
+    await tester.ensureVisible(find.text('Contact Persons'));
+    await tester.tap(find.text('Contact Persons'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Tier 2').last);
+    expect(find.byKey(const Key('add_contact_person_btn')), findsOneWidget);
+
+    // Switch to Remarks tab -> verify Remarks (For Internal Use) + 0 / 1000 counter
+    await tester.ensureVisible(find.text('Remarks'));
+    await tester.tap(find.text('Remarks'));
+    await tester.pumpAndSettle();
+    expect(find.text('Remarks (For Internal Use)'), findsOneWidget);
+    expect(find.text('0 / 1000'), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const Key('save_customer_btn')));
+    await tester.tap(find.byKey(const Key('save_customer_btn')));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.text('Save Customer'));
-    await tester.tap(find.text('Save Customer'));
-    await tester.pumpAndSettle();
-
-    // Returned to New Sales Order with TARAMANI -1 (2), Tier 2 selected, and inline catalog visible
+    // Returned to New Sales Order with TARAMANI -1 (2), Tier 2 selected, then tap Take Order
     expect(find.text('TARAMANI -1 (2)'), findsOneWidget);
     expect(find.text('Kaveri Provision Store (TARAMANI -1)'), findsOneWidget);
     expect(
       find.text('Tier 2 customer – Tier 2 wholesale prices apply'),
       findsOneWidget,
     );
+    await tester.ensureVisible(find.byKey(const Key('shop_category_cookies')));
+    await tester.tap(find.byKey(const Key('shop_category_cookies')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('take_order_btn')));
+    await tester.tap(find.byKey(const Key('take_order_btn')));
+    await tester.pumpAndSettle();
     expect(find.text('Tier 2 · ₹188.00'), findsOneWidget);
   });
 
   testWidgets(
       'App opens on Splash then Login page, navigates to Dashboard after sign in, and returns to Login on logout',
       (WidgetTester tester) async {
+    useMobileViewport(tester);
     final service = SalesDataService(clock: fixedAfternoon);
     await tester.pumpWidget(
       GiantMerchantsApp(
@@ -390,7 +493,8 @@ void main() {
 
     // After splash finishes, transitions cleanly to LoginScreen
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('Sales Representative Sign In'), findsOneWidget);
     expect(find.text('Enter Sales Dashboard'), findsOneWidget);
 
@@ -406,7 +510,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Switch / Sign Out Account'));
     await tester.tap(find.text('Switch / Sign Out Account'));
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
 
     expect(find.text('Sales Representative Sign In'), findsOneWidget);
     expect(find.text('Enter Sales Dashboard'), findsOneWidget);
@@ -420,8 +525,9 @@ void main() {
   });
 
   testWidgets(
-      'Navigating to Customers, Orders, Profile, and Settings returns cleanly to Dashboard with hamburger menu',
+      'Navigating via footer tabs switches cleanly between Home, Customers, Orders, Profile, and center Sales Order',
       (WidgetTester tester) async {
+    useMobileViewport(tester);
     final service = SalesDataService(
       clock: fixedAfternoon,
       initialAuthenticated: true,
@@ -431,38 +537,69 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
+    // Switch to Customers tab via footer and test Beat dropdown + All / Assigned to me
+    await tester.tap(find.text('Customers').last);
+    await tester.pumpAndSettle();
+    expect(find.text('All beats (8)'), findsOneWidget);
+    expect(find.text('All (8)'), findsOneWidget);
+    expect(find.text('Assigned to me (4)'), findsOneWidget);
+    expect(find.text('CUSTOMERS'), findsOneWidget);
+    expect(find.text('Assigned'), findsNWidgets(4));
 
-    // Go to Customers -> shows back chevron -> return to Dashboard -> hamburger visible
-    await tester.tap(find.text('Customers'));
+    // Open searchable Beat dropdown and filter by TARAMANI -1 (1)
+    await tester.tap(find.byKey(const Key('customers_beat_dropdown_trigger')));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.chevron_left_rounded), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.chevron_left_rounded));
+    expect(find.byKey(const Key('customers_beat_dropdown_menu')), findsOneWidget);
+    expect(find.text('TARAMANI -1 (1)'), findsOneWidget);
+    expect(find.text('VELACHERY -1 (3)'), findsOneWidget);
+    await tester.tap(find.text('TARAMANI -1 (1)'));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
+    expect(find.text('Sri Murugan Stores'), findsOneWidget);
+    expect(find.text('Sri Lakshmi Super Market'), findsNothing);
 
-    // Go to My Orders -> shows back chevron -> return to Dashboard -> hamburger visible
-    await tester.tap(find.text('My Orders'));
+    // Reset to All beats (8) and toggle Assigned to me (4)
+    await tester.tap(find.byKey(const Key('customers_beat_dropdown_trigger')));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.chevron_left_rounded), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.chevron_left_rounded));
+    await tester.tap(find.text('All beats (8)').last);
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
+    await tester.tap(find.byKey(const Key('customers_tab_assigned')));
+    await tester.pumpAndSettle();
+    expect(find.text('Sri Murugan Stores'), findsOneWidget);
+    expect(find.text('Velachery Food Bazar'), findsNothing);
 
-    // Open hamburger -> go to Profile -> return -> hamburger still opens drawer
-    await tester.tap(find.byIcon(Icons.menu_rounded));
+    // Search by phone / name
+    await tester.enterText(
+      find.byKey(const Key('customers_search_input')),
+      'Lakshmi',
+    );
     await tester.pumpAndSettle();
+    expect(find.text('Sri Lakshmi Super Market'), findsOneWidget);
+    expect(find.text('Sri Murugan Stores'), findsNothing);
+
+    // Switch to Orders tab, Profile tab, center + Sales Order, and back to Home
+    await tester.tap(find.text('Orders'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('ORD-00001'), findsOneWidget);
+
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Employee ID'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('footer_sales_order_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('New Sales Order'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.chevron_left_rounded));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
+
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(find.text('Good afternoon,'), findsOneWidget);
   });
 
   testWidgets(
       'Default Tier 1-3 lowest price limits trigger red alert tag and blur Mark Order without opening Settings',
       (WidgetTester tester) async {
+    useMobileViewport(tester);
     final service = SalesDataService(
       clock: fixedAfternoon,
       initialAuthenticated: true,
@@ -479,6 +616,12 @@ void main() {
     await tester.tap(find.text('Select customer in TARAMANI -1'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sri Murugan Stores (TARAMANI -1)'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('shop_category_cookies')));
+    await tester.tap(find.byKey(const Key('shop_category_cookies')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('take_order_btn')));
+    await tester.tap(find.byKey(const Key('take_order_btn')));
     await tester.pumpAndSettle();
 
     // Add 1 borbon box and edit Rate below default Tier 1 limit (19 < 180)
@@ -524,7 +667,9 @@ void main() {
     expect(find.text('ORD-00002'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.chevron_left_rounded));
     await tester.pumpAndSettle();
-    expect(find.text('Sri Murugan Stores'), findsOneWidget);
+    expect(find.text('Sri Murugan Stores'), findsWidgets);
+    await tester.tap(find.byIcon(Icons.chevron_left_rounded));
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.chevron_left_rounded));
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.chevron_left_rounded));
@@ -535,6 +680,7 @@ void main() {
   testWidgets(
       'Customer Details Invoice tab supports Record Payment modal and invoice generation from Order Details',
       (WidgetTester tester) async {
+    useMobileViewport(tester);
     final service = SalesDataService(
       clock: fixedAfternoon,
       initialAuthenticated: true,
@@ -544,21 +690,37 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // Open Customers directory and tap Sri Lakshmi Super Market (seeded INV-00001 ₹576, ₹476 due)
-    await tester.tap(find.text('Customers'));
+    // Open Customers directory, verify per-card Location icon, and tap Sri Lakshmi Super Market (seeded INV-00001 ₹576, ₹476 due)
+    await tester.tap(find.text('Customers').first);
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('customer_card_location_cust-2')), findsOneWidget);
     await tester.tap(find.text('Sri Lakshmi Super Market'));
     await tester.pumpAndSettle();
 
     expect(find.text('CUS-00002 · VELACHERY -1'), findsOneWidget);
+    expect(find.byIcon(Icons.location_on_outlined), findsWidgets);
+    expect(find.byKey(const Key('customer_hero_location_btn')), findsOneWidget);
+    expect(find.text('Location'), findsOneWidget);
+    expect(find.byKey(const Key('edit_customer_btn')), findsOneWidget);
+
+    // Tap Location button -> opens CustomerLocationSheet -> close it
+    await tester.tap(find.byKey(const Key('customer_hero_location_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('SHOP ADDRESS'), findsOneWidget);
+    expect(find.byKey(const Key('copy_customer_location_btn')), findsOneWidget);
+    expect(find.byKey(const Key('save_customer_location_btn')), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+
     expect(find.text('₹476.00'), findsOneWidget);
     expect(find.text('Outstanding'), findsOneWidget);
 
-    // Switch to Invoice tab -> verify row -> tap INV-00001 row to open InvoiceDetailsScreen
-    await tester.tap(find.text('Invoice'));
+    // Switch to Invoice tab -> verify row + Edit button -> tap INV-00001 row to open InvoiceDetailsScreen
+    await tester.tap(find.text('Invoice').last);
     await tester.pumpAndSettle();
     expect(find.text('INVOICES'), findsOneWidget);
     expect(find.text('INV-00001'), findsOneWidget);
+    expect(find.byKey(const Key('edit_invoice_INV-00001')), findsOneWidget);
     expect(find.text('Outstanding ₹476.00'), findsOneWidget);
     expect(find.text('Record Payment'), findsOneWidget);
 
@@ -585,10 +747,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Record Payment for INV-00001'), findsOneWidget);
-    expect(find.text('Amount Received'), findsOneWidget);
-    expect(find.text('Payment Date'), findsOneWidget);
-    expect(find.text('Payment Mode'), findsOneWidget);
-    expect(find.text('Deposit To'), findsOneWidget);
+    expect(find.textContaining('Amount Received'), findsOneWidget);
+    expect(find.textContaining('Payment Date'), findsOneWidget);
+    expect(find.textContaining('Payment Mode'), findsOneWidget);
+    expect(find.textContaining('Deposit To'), findsOneWidget);
 
     // Record partial payment of ₹200 -> remaining due drops to ₹276.00
     await tester.enterText(
@@ -607,15 +769,15 @@ void main() {
     expect(find.text('₹276.00'), findsOneWidget);
     expect(find.text('Outstanding ₹276.00'), findsOneWidget);
 
-    // Navigate back to Dashboard -> My Orders -> open ORD-00001 -> mark Invoiced
+    // Return back to Customers tab -> switch to Home -> My Orders -> open ORD-00001 -> mark Invoiced
     await tester.tap(find.byIcon(Icons.chevron_left_rounded));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.chevron_left_rounded));
+    await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('My Orders'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ORD-00001'));
+    await tester.tap(find.textContaining('ORD-00001'));
     await tester.pumpAndSettle();
 
     expect(find.text('ORD-00001'), findsOneWidget);
@@ -627,6 +789,7 @@ void main() {
   testWidgets(
       'Default Order Buffer limits show Order limit exceeded alert and 2-second Send for Approval unlocks Place Order',
       (WidgetTester tester) async {
+    useMobileViewport(tester);
     final service = SalesDataService(
       clock: fixedAfternoon,
       initialAuthenticated: true,
@@ -643,16 +806,21 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sri Murugan Stores (TARAMANI -1)'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('shop_category_cookies')));
+    await tester.tap(find.byKey(const Key('shop_category_cookies')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('take_order_btn')));
+    await tester.tap(find.byKey(const Key('take_order_btn')));
+    await tester.pumpAndSettle();
 
     // Add 1 borbon box (₹207.90 + existing ₹147 = ₹354.90 > ₹100, 1 order >= 1)
     await tester.tap(find.byIcon(Icons.add_rounded).first);
     await tester.pumpAndSettle();
 
     expect(
-      find.byKey(const Key('new_order_limit_exceeded_banner')),
+      find.byKey(const Key('take_order_limit_exceeded_banner')),
       findsOneWidget,
     );
-    expect(find.text('Order limit exceeded'), findsOneWidget);
     expect(
       find.textContaining('1 outstanding order – limit is 1'),
       findsOneWidget,
@@ -697,6 +865,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.chevron_left_rounded));
     await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.chevron_left_rounded));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('New Order'));
     await tester.pumpAndSettle();
@@ -708,5 +878,299 @@ void main() {
       find.textContaining('2 outstanding orders – limit is 1'),
       findsOneWidget,
     );
+  });
+
+  testWidgets(
+      'Notifications screen displays overdue invoices hero card, filter, View invoice, and Collect payment flow',
+      (WidgetTester tester) async {
+    useMobileViewport(tester);
+    final service = SalesDataService(
+      clock: fixedAfternoon,
+      initialAuthenticated: true,
+    );
+
+    await tester.pumpWidget(GiantMerchantsApp(service: service));
+    await tester.pumpAndSettle();
+
+    // Open Notifications via bell icon
+    await tester.tap(find.byIcon(Icons.notifications_none_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Overdue from your customers'), findsOneWidget);
+    expect(find.text('₹476.00'), findsNWidgets(2));
+    expect(find.text('1 invoice · 1 unread'), findsOneWidget);
+    expect(find.text('OVERDUE PAYMENTS'), findsOneWidget);
+    expect(find.text('All 1'), findsOneWidget);
+    expect(find.text('Unread 1'), findsOneWidget);
+    expect(find.text('Sri Lakshmi Super Market'), findsOneWidget);
+    expect(find.text('INV-00001 · due 23/11/2026'), findsOneWidget);
+    expect(find.text('Overdue by 5 days'), findsOneWidget);
+    expect(find.text('Collect'), findsOneWidget);
+    expect(find.text('View invoice'), findsOneWidget);
+
+    // Filter Unread 1 -> shows INV-00001
+    await tester.tap(find.text('Unread 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sri Lakshmi Super Market'), findsOneWidget);
+
+    // View invoice navigates to InvoiceDetailsScreen and marks it read
+    await tester.tap(find.text('View invoice'));
+    await tester.pumpAndSettle();
+    expect(find.text('INV-00001'), findsOneWidget);
+    expect(find.text('Tax invoice'), findsOneWidget);
+
+    // Return to Notifications -> now 0 unread, switch back to All 1 and Collect payment
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('1 invoice · 0 unread'), findsOneWidget);
+    expect(find.text('Unread 0'), findsOneWidget);
+    expect(find.text('No unread overdue invoices'), findsOneWidget);
+
+    await tester.tap(find.text('All 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Collect'), findsOneWidget);
+
+    // Tap Collect -> opens Record Payment modal prefilled with 476.00
+    await tester.tap(find.text('Collect'));
+    await tester.pumpAndSettle();
+    expect(find.text('Record Payment for INV-00001'), findsOneWidget);
+    expect(find.text('Balance due: ₹476.00'), findsOneWidget);
+    expect(
+      find.widgetWithText(TextFormField, '476.00'),
+      findsOneWidget,
+    );
+
+    // Save full payment -> overdue summary clears to 0
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('₹0.00'), findsOneWidget);
+    expect(find.text('0 invoices · 0 unread'), findsOneWidget);
+    expect(find.text('No overdue invoices right now'), findsOneWidget);
+  });
+
+  testWidgets(
+      'AddCustomerScreen safely handles dropdown changes, contact row add/remove, GST prefill dialog, and pop without dependency errors',
+      (WidgetTester tester) async {
+    useMobileViewport(tester);
+    final service = SalesDataService(
+      clock: fixedAfternoon,
+      initialAuthenticated: true,
+    );
+
+    await tester.pumpWidget(GiantMerchantsApp(service: service));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add Customer'));
+    await tester.pumpAndSettle();
+
+    // Open and close GST Portal Prefill dialog
+    await tester.tap(find.text('Prefill ›'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Prefill Customer Details From the GST Portal'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('gst_prefill_fetch_btn')), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close_rounded).last);
+    await tester.pumpAndSettle();
+
+    // Open Customer Number Preferences dialog via gear button
+    await tester.ensureVisible(find.byKey(const Key('customer_number_settings_btn')));
+    await tester.tap(find.byKey(const Key('customer_number_settings_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Configure Customer Number Preferences'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('customer_number_prefix_input')),
+      'GM-',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Next number: GM-00009'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('save_customer_number_pref_btn')));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextFormField, 'GM-00009'), findsOneWidget);
+
+    // Searchable GST Treatment dropdown + Add GST Treatment popup
+    await tester.ensureVisible(find.byKey(const Key('gst_treatment_dropdown_trigger')));
+    await tester.tap(find.byKey(const Key('gst_treatment_dropdown_trigger')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('gst_treatment_search_input')), findsOneWidget);
+    expect(
+      find.text('Business that is registered under GST'),
+      findsOneWidget,
+    );
+    await tester.ensureVisible(find.byKey(const Key('add_gst_treatment_trigger')));
+    await tester.tap(find.byKey(const Key('add_gst_treatment_trigger')));
+    await tester.pumpAndSettle();
+    expect(find.text('Add GST Treatment'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('new_gst_treatment_input')),
+      'Special Economic Zone',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm_add_gst_treatment_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Special Economic Zone'), findsOneWidget);
+
+    // Select Registered Business - Regular via searchable dropdown
+    await tester.ensureVisible(
+      find.byKey(const Key('gst_treatment_dropdown_trigger')),
+    );
+    await tester.tap(find.byKey(const Key('gst_treatment_dropdown_trigger')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Registered Business - Regular').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Registered Business - Regular'), findsOneWidget);
+    expect(find.byKey(const Key('add_customer_gstin_input')), findsOneWidget);
+
+    // Switch to Contact Persons tab, add a contact row, then delete the first one
+    await tester.ensureVisible(find.text('Contact Persons'));
+    await tester.tap(find.text('Contact Persons'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('add_contact_person_btn')));
+    await tester.tap(find.byKey(const Key('add_contact_person_btn')));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.delete_outline_rounded).first);
+    await tester.pumpAndSettle();
+
+    // Pop screen cleanly with no assertion/disposal errors
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Good afternoon,'), findsOneWidget);
+  });
+
+  testWidgets(
+      'CustomerCard displays Orders/Due summary and Collect + New Order pill buttons',
+      (WidgetTester tester) async {
+    useMobileViewport(tester);
+    final service = SalesDataService(
+      clock: fixedAfternoon,
+      initialAuthenticated: true,
+    );
+
+    await tester.pumpWidget(GiantMerchantsApp(service: service));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Customers').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Orders: 1'), findsOneWidget);
+    expect(find.text('Due: ₹476.00'), findsOneWidget);
+    expect(find.byKey(const Key('customer_card_collect_cust-2')), findsOneWidget);
+    expect(
+      find.byKey(const Key('customer_card_new_order_cust-1')),
+      findsOneWidget,
+    );
+
+    // Tapping Collect on Sri Lakshmi Super Market opens Record Payment for INV-00001
+    await tester.tap(find.byKey(const Key('customer_card_collect_cust-2')));
+    await tester.pumpAndSettle();
+    expect(find.text('Record Payment for INV-00001'), findsOneWidget);
+    await tester.tap(find.text('Cancel').last);
+    await tester.pumpAndSettle();
+
+    // Tapping New Order on Sri Murugan Stores opens NewOrderScreen showing only categories first
+    await tester.ensureVisible(
+      find.byKey(const Key('customer_card_new_order_cust-1')),
+    );
+    await tester.tap(find.byKey(const Key('customer_card_new_order_cust-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('New Sales Order'), findsOneWidget);
+    expect(find.text('Beat'), findsNothing);
+    expect(find.text('Shop by category'), findsOneWidget);
+    expect(find.byKey(const Key('shop_category_cookies')), findsOneWidget);
+    expect(find.byKey(const Key('shop_category_Rice & Grains')), findsOneWidget);
+    expect(find.byKey(const Key('shop_category_Oils & Ghee')), findsOneWidget);
+    expect(find.byKey(const Key('shop_category_Spices & Masala')), findsOneWidget);
+    expect(find.byKey(const Key('shop_category_Beverages')), findsOneWidget);
+    expect(find.byKey(const Key('take_order_btn')), findsNothing);
+
+    // Toggle category Search icon -> shows category search bar and filters live
+    expect(find.byKey(const Key('category_search_input')), findsNothing);
+    await tester.tap(find.byKey(const Key('category_search_toggle_btn')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('category_search_input')), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('category_search_input')),
+      'rice',
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('shop_category_Rice & Grains')), findsOneWidget);
+    expect(find.byKey(const Key('shop_category_cookies')), findsNothing);
+    await tester.tap(find.byKey(const Key('category_search_toggle_btn')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('shop_category_cookies')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('shop_category_cookies')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('take_order_btn')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('take_order_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('cookies'), findsOneWidget);
+    expect(find.text('Change category'), findsOneWidget);
+  });
+
+  testWidgets(
+      'E-invoiced orders credit salesperson incentives in Dashboard, My Incentives, and Incentive Ranking',
+      (WidgetTester tester) async {
+    useMobileViewport(tester);
+    final service = SalesDataService(
+      clock: fixedAfternoon,
+      initialAuthenticated: true,
+    );
+
+    await tester.pumpWidget(GiantMerchantsApp(service: service));
+    await tester.pumpAndSettle();
+
+    // Initially ORD-00001 is outForDelivery, so Basha has ₹0.00 earned
+    expect(find.text('Incentive · Nov'), findsOneWidget);
+
+    // Converting ORD-00001 (2 box borbon @ ₹100.00/box) to Invoice earns ₹200.00
+    service.updateOrderStatus('ord-seed-1', OrderStatus.invoice);
+    await tester.pumpAndSettle();
+    expect(find.text('₹200.00'), findsOneWidget);
+
+    // Open My Incentives from Dashboard strip
+    await tester.tap(find.byKey(const Key('dashboard_incentive_card')));
+    await tester.pumpAndSettle();
+    expect(find.text('My Incentives'), findsOneWidget);
+    expect(find.text('Incentive earned'), findsOneWidget);
+    expect(find.text('1 order(s) · 2 unit(s)'), findsOneWidget);
+    expect(find.text('By product'), findsOneWidget);
+    expect(find.text('borbon'), findsNWidgets(2));
+    expect(find.text('2 box'), findsOneWidget);
+    expect(find.text('₹200.00'), findsNWidgets(2));
+    expect(find.text('Incentive per unit (50 of 50 products)'), findsOneWidget);
+    expect(find.text('₹100.00 / box'), findsOneWidget);
+
+    // Navigate to Incentive Ranking via banner
+    await tester.tap(find.byKey(const Key('my_incentives_ranking_banner')));
+    await tester.pumpAndSettle();
+    expect(find.text('Incentive Ranking'), findsOneWidget);
+    expect(find.text('Week wise'), findsOneWidget);
+    expect(find.text('Month wise'), findsOneWidget);
+    expect(find.text('This week'), findsOneWidget);
+    expect(find.text('23 Nov – 29 Nov 2026'), findsOneWidget);
+    expect(find.text('Total incentives'), findsOneWidget);
+    // ORD-00001 was created on 2 Nov (This month, not 23–29 Nov This week), so This week total is ₹2,600.00
+    expect(find.text('₹2,600.00'), findsWidgets);
+    expect(find.text('Your rank'), findsOneWidget);
+    expect(find.text('#2'), findsOneWidget);
+    expect(find.text('Siva'), findsNWidgets(2));
+    expect(find.text('Basha (you)'), findsOneWidget);
+    expect(find.text('You'), findsOneWidget);
+
+    // Navigate to Last week -> empty state
+    await tester.tap(find.byKey(const Key('ranking_period_prev_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Last week'), findsOneWidget);
+    expect(find.text('No incentives earned last week'), findsOneWidget);
+
+    // Switch to Month wise -> shows This month (November 2026)
+    await tester.tap(find.byKey(const Key('ranking_month_wise_tab')));
+    await tester.pumpAndSettle();
+    expect(find.text('This month'), findsOneWidget);
+    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.text('₹2,800.00'), findsOneWidget);
   });
 }
