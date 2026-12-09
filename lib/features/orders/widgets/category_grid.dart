@@ -185,20 +185,21 @@ class _SearchableCategorySectionState extends State<SearchableCategorySection> {
   }
 }
 
-/// Compact 5-column `Shop by category` grid of small rounded icon + label cards.
+/// Compact 5-column horizontally scrollable `Shop by category` strip of
+/// rounded icon + label cards.
 class ShopByCategoryGrid extends StatelessWidget {
   const ShopByCategoryGrid({
     super.key,
     required this.categories,
     required this.selectedCategory,
     required this.onCategoryTap,
-    this.crossAxisCount = 5,
+    this.visibleColumns = 5,
   });
 
   final List<String> categories;
   final String? selectedCategory;
   final ValueChanged<String> onCategoryTap;
-  final int crossAxisCount;
+  final int visibleColumns;
 
   @override
   Widget build(BuildContext context) {
@@ -217,116 +218,129 @@ class ShopByCategoryGrid extends StatelessWidget {
       );
     }
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: categories.length,
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: crossAxisCount,
-        crossAxisSpacing: 8,
-        mainAxisSpacing: 10,
-        childAspectRatio: 0.72,
-      ),
-      itemBuilder: (context, index) {
-        final category = categories[index];
-        final isSelected = category == selectedCategory;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const spacing = 8.0;
+        final cols = visibleColumns < 1 ? 5 : visibleColumns;
+        final itemWidth =
+            ((constraints.maxWidth - spacing * (cols - 1)) / cols)
+                .clamp(48.0, 110.0);
 
-        return InkWell(
-          key: Key('shop_category_$category'),
-          onTap: () => onCategoryTap(category),
-          borderRadius: BorderRadius.circular(12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+        return SingleChildScrollView(
+          key: const Key('category_horizontal_scroll'),
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AspectRatio(
-                aspectRatio: 1,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? AppColors.brandGoldSurface
-                        : AppColors.brandForestSurface,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: isSelected
-                          ? AppColors.brandForestGreen
-                          : AppColors.brandGoldBorder,
-                      width: isSelected ? 1.8 : 1,
-                    ),
-                    boxShadow: isSelected
-                        ? const [
-                            BoxShadow(
-                              color: Color(0x1A06452F),
-                              blurRadius: 6,
-                              offset: Offset(0, 2),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Container(
-                        width: 34,
-                        height: 34,
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? AppColors.brandForestGreen
-                              : Colors.white,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isSelected
-                                ? AppColors.brandGold
-                                : AppColors.brandGoldBorder,
-                          ),
-                        ),
-                        child: Icon(
-                          iconForProductCategory(category),
-                          size: 18,
-                          color: isSelected
-                              ? AppColors.brandGoldLight
-                              : AppColors.brandForestGreen,
-                        ),
-                      ),
-                      if (isSelected)
-                        const Positioned(
-                          top: 3,
-                          right: 3,
-                          child: CircleAvatar(
-                            radius: 7,
-                            backgroundColor: AppColors.brandForestGreen,
-                            child: Icon(
-                              Icons.check_rounded,
-                              size: 9,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
+              for (int index = 0; index < categories.length; index++) ...[
+                if (index > 0) const SizedBox(width: spacing),
+                SizedBox(
+                  width: itemWidth,
+                  child: _buildCategoryCard(categories[index]),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Expanded(
-                child: Text(
-                  category,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    height: 1.15,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                    color: isSelected
-                        ? AppColors.brandForestGreen
-                        : AppColors.colorTextHeading,
-                  ),
-                ),
-              ),
+              ],
             ],
           ),
         );
       },
+    );
+  }
+
+  Widget _buildCategoryCard(String category) {
+    final isSelected = category == selectedCategory;
+
+    return InkWell(
+      key: Key('shop_category_$category'),
+      onTap: () => onCategoryTap(category),
+      borderRadius: BorderRadius.circular(12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AspectRatio(
+            aspectRatio: 1,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? AppColors.brandGoldSurface
+                    : AppColors.brandForestSurface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: isSelected
+                      ? AppColors.brandForestGreen
+                      : AppColors.brandGoldBorder,
+                  width: isSelected ? 1.8 : 1,
+                ),
+                boxShadow: isSelected
+                    ? const [
+                        BoxShadow(
+                          color: Color(0x1A06452F),
+                          blurRadius: 6,
+                          offset: Offset(0, 2),
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? AppColors.brandForestGreen
+                          : Colors.white,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColors.brandGold
+                            : AppColors.brandGoldBorder,
+                      ),
+                    ),
+                    child: Icon(
+                      iconForProductCategory(category),
+                      size: 18,
+                      color: isSelected
+                          ? AppColors.brandGoldLight
+                          : AppColors.brandForestGreen,
+                    ),
+                  ),
+                  if (isSelected)
+                    const Positioned(
+                      top: 3,
+                      right: 3,
+                      child: CircleAvatar(
+                        radius: 7,
+                        backgroundColor: AppColors.brandForestGreen,
+                        child: Icon(
+                          Icons.check_rounded,
+                          size: 9,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            category,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 10.5,
+              height: 1.15,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+              color: isSelected
+                  ? AppColors.brandForestGreen
+                  : AppColors.colorTextHeading,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

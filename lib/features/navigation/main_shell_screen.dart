@@ -4,6 +4,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/utils/app_feedback.dart';
 import '../../services/sales_data_service.dart';
+import '../../shared/widgets/app_bar_add_button.dart';
 import '../../shared/widgets/giant_merchants_app_bar.dart';
 import '../../shared/widgets/giant_merchants_bottom_nav.dart';
 import '../customers/add_customer_screen.dart';
@@ -118,10 +119,13 @@ class _MainShellScreenState extends State<MainShellScreen> {
           ),
           actions: _selectedIndex == 1
               ? [
-                  IconButton(
-                    tooltip: 'Add Customer',
-                    onPressed: () => _push(context, const AddCustomerScreen()),
-                    icon: const Icon(Icons.person_add_alt_1_outlined),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: AppBarAddButton(
+                      key: const Key('customers_appbar_add_btn'),
+                      onPressed: () =>
+                          _push(context, const AddCustomerScreen()),
+                    ),
                   ),
                 ]
               : null,

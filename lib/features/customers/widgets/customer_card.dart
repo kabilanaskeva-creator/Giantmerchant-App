@@ -237,7 +237,7 @@ class CustomerCard extends StatelessWidget {
                                 color: AppColors.brandForestGreen,
                               ),
                               label: const Text(
-                                'Collect',
+                                'Record payment',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,

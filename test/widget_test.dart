@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sales_employee_app/core/theme/app_theme.dart';
+import 'package:sales_employee_app/features/customers/widgets/customer_location_sheet.dart';
 import 'package:sales_employee_app/main.dart';
 import 'package:sales_employee_app/models/customer_model.dart';
 import 'package:sales_employee_app/models/order_model.dart';
@@ -703,13 +704,14 @@ void main() {
     expect(find.text('Location'), findsOneWidget);
     expect(find.byKey(const Key('edit_customer_btn')), findsOneWidget);
 
-    // Tap Location button -> opens CustomerLocationSheet -> close it
+    // Tap Location button -> opens compact Navigate to Map popup -> close it
     await tester.tap(find.byKey(const Key('customer_hero_location_btn')));
     await tester.pumpAndSettle();
-    expect(find.text('SHOP ADDRESS'), findsOneWidget);
-    expect(find.byKey(const Key('copy_customer_location_btn')), findsOneWidget);
-    expect(find.byKey(const Key('save_customer_location_btn')), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.close_rounded));
+    expect(find.byKey(const Key('location_navigate_map_btn')), findsOneWidget);
+    expect(find.byKey(const Key('location_cancel_btn')), findsOneWidget);
+    expect(find.text('Navigate to Map'), findsOneWidget);
+    expect(find.text('GPS Coordinates / Landmark Pin'), findsNothing);
+    await tester.tap(find.byKey(const Key('location_cancel_btn')));
     await tester.pumpAndSettle();
 
     expect(find.text('₹476.00'), findsOneWidget);
@@ -1172,5 +1174,206 @@ void main() {
     expect(find.text('This month'), findsOneWidget);
     expect(find.text('November 2026'), findsOneWidget);
     expect(find.text('₹2,800.00'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Customers AppBar shows + Add button, RecordPaymentSheet uses unified payment form, and Edit Customer locks Customer Tier',
+      (WidgetTester tester) async {
+    useMobileViewport(tester);
+    final service = SalesDataService(
+      clock: fixedAfternoon,
+      initialAuthenticated: true,
+    );
+
+    await tester.pumpWidget(GiantMerchantsApp(service: service));
+    await tester.pumpAndSettle();
+
+    // Go to Customers tab
+    await tester.tap(find.text('Customers').first);
+    await tester.pumpAndSettle();
+
+    // 1. AppBar shows "+ Add" button instead of person_add icon
+    expect(find.byKey(const Key('customers_appbar_add_btn')), findsOneWidget);
+    expect(find.text('Add'), findsOneWidget);
+    expect(find.byIcon(Icons.person_add_alt_1_outlined), findsNothing);
+
+    // Tapping "+ Add" opens Add Customer with editable Customer Tier
+    await tester.tap(find.byKey(const Key('customers_appbar_add_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('New Customer'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('customer_tier_dropdown')));
+    await tester.pumpAndSettle();
+    expect(find.text('Tier 2').last, findsOneWidget);
+    await tester.tap(find.text('Tier 2').last);
+    await tester.pumpAndSettle();
+
+    // Pop back to Customers tab
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    // 2. Tapping Record payment on cust-1 (Due: ₹0.00) opens RecordPaymentSheet
+    // with the unified Image 4 form fields
+    await tester.tap(find.byKey(const Key('customer_card_collect_cust-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Record Payment Collection'), findsOneWidget);
+    expect(find.textContaining('Balance due:'), findsOneWidget);
+    expect(find.textContaining('Amount Received'), findsOneWidget);
+    expect(find.textContaining('Payment Date'), findsOneWidget);
+    expect(find.textContaining('Payment Mode'), findsOneWidget);
+    expect(find.textContaining('Deposit To'), findsOneWidget);
+    expect(find.text('Reference#'), findsOneWidget);
+    expect(find.text('Payment proof'), findsOneWidget);
+    expect(find.text('Notes'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
+    expect(find.text('Save'), findsOneWidget);
+
+    // Enter amount and save payment
+    await tester.enterText(
+      find.byKey(const Key('record_payment_amount_field')),
+      '500',
+    );
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(service.payments.first.amount, 500.0);
+
+    // 3. Open cust-2 (Tier 2) -> Edit Customer -> Customer Tier is non-editable
+    await tester.tap(find.text('Sri Lakshmi Super Market').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('edit_customer_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Customer'), findsOneWidget);
+    expect(
+      find.text('Customer tier cannot be edited for existing customers.'),
+      findsOneWidget,
+    );
+    expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
+
+    // Tapping the locked Customer Tier field does not open dropdown menu
+    await tester.tap(find.byKey(const Key('customer_tier_dropdown')));
+    await tester.pumpAndSettle();
+    expect(find.text('Lowest wholesale pricing'), findsOneWidget);
+    expect(find.text('Standard wholesale pricing'), findsNothing);
+    expect(find.text('Retail / regular pricing'), findsNothing);
+  });
+
+  testWidgets(
+      'Category strip scrolls horizontally in 3 columns, InvoiceDetails supports editing recorded payments, and location popup resolves Google Maps links',
+      (WidgetTester tester) async {
+    useMobileViewport(tester);
+    final service = SalesDataService(
+      clock: fixedAfternoon,
+      initialAuthenticated: true,
+    );
+
+    // 1. Verify Google Maps URL resolution for pasted links, coords, and fallback
+    final linkCustomer = CustomerModel(
+      id: 'c-link',
+      customerCode: 'CUS-999',
+      shopName: 'Link Mart',
+      contactName: 'Owner',
+      phone: '+91 9999999999',
+      beat: 'TARAMANI -1',
+      address: 'Taramani',
+      city: 'Chennai',
+      tier: CustomerTier.tier1,
+      locationPin: 'https://maps.app.goo.gl/abc123',
+      createdAt: fixedAfternoon(),
+    );
+    expect(
+      CustomerLocationSheet.resolveGoogleMapsUri(linkCustomer).toString(),
+      'https://maps.app.goo.gl/abc123',
+    );
+
+    final coordCustomer = CustomerModel(
+      id: 'c-coord',
+      customerCode: 'CUS-998',
+      shopName: 'Coord Mart',
+      contactName: 'Owner',
+      phone: '+91 9999999998',
+      beat: 'TARAMANI -1',
+      address: 'Taramani',
+      city: 'Chennai',
+      tier: CustomerTier.tier1,
+      locationPin: '13.0827, 80.2707',
+      createdAt: fixedAfternoon(),
+    );
+    expect(
+      CustomerLocationSheet.resolveGoogleMapsUri(coordCustomer).toString(),
+      contains('www.google.com/maps/search/'),
+    );
+
+    await tester.pumpWidget(GiantMerchantsApp(service: service));
+    await tester.pumpAndSettle();
+
+    // 2. Category strip uses horizontal scroll with 3 visible columns
+    await tester.tap(find.text('Sales Order').last);
+    await tester.pumpAndSettle();
+    final scrollFinder = find.byKey(const Key('category_horizontal_scroll'));
+    expect(scrollFinder, findsOneWidget);
+    final scrollView = tester.widget<SingleChildScrollView>(scrollFinder);
+    expect(scrollView.scrollDirection, Axis.horizontal);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    // 3. Location icon on CustomerCard opens simple Navigate to Map + Cancel popup
+    await tester.tap(find.text('Customers').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('customer_card_location_cust-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Navigate to Map'), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('location_cancel_btn')));
+    await tester.pumpAndSettle();
+
+    // 4. Open Sri Lakshmi Super Market -> Invoice INV-00001 -> Record ₹200 -> Edit to ₹300
+    await tester.tap(find.text('Sri Lakshmi Super Market').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Invoice').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('INV-00001').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('₹476.00'), findsWidgets);
+    await tester.tap(find.byKey(const Key('invoice_detail_record_payment_btn')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('record_payment_amount_field')),
+      '200',
+    );
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    // Payments recorded card appears with ₹200.00 and Edit button
+    expect(find.text('₹276.00'), findsWidgets);
+    expect(find.text('Payments recorded'), findsOneWidget);
+    expect(find.text('₹200.00'), findsOneWidget);
+
+    final payment = service.paymentsForInvoice('inv-seed-1').first;
+    await tester.ensureVisible(
+      find.byKey(Key('edit_recorded_payment_${payment.id}')),
+    );
+    await tester.tap(find.byKey(Key('edit_recorded_payment_${payment.id}')));
+    await tester.pumpAndSettle();
+
+    // Edit Payment dialog opens -> change amount to 300 -> Save changes
+    expect(find.text('Edit Payment ${payment.receiptNumber}'), findsOneWidget);
+    expect(find.text('INVOICE#'), findsOneWidget);
+    expect(find.text('CAN APPLY UP TO'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('edit_payment_amount_field')),
+      '300',
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.byKey(const Key('edit_payment_save_btn')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('edit_payment_save_btn')));
+    await tester.pumpAndSettle();
+
+    // Outstanding drops to ₹176.00 and Payments recorded updates to ₹300.00
+    expect(find.text('₹176.00'), findsWidgets);
+    expect(find.text('₹300.00'), findsOneWidget);
   });
 }

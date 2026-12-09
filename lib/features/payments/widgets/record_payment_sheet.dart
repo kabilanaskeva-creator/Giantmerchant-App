@@ -6,10 +6,11 @@ import '../../../core/utils/formatters.dart';
 import '../../../models/customer_model.dart';
 import '../../../models/payment_model.dart';
 import '../../../services/sales_data_service.dart';
-import '../../../shared/components/ant_button.dart';
-import '../../../shared/components/ant_input.dart';
+import 'record_payment_form.dart';
 
-/// Bottom sheet modal for recording a customer payment collection.
+/// Bottom sheet modal for recording a customer payment collection using the
+/// unified ERP Record Payment form (Amount Received, Payment Date, Payment Mode,
+/// Deposit To, Reference#, Payment proof, Notes, and Cancel / Save).
 class RecordPaymentSheet extends StatefulWidget {
   const RecordPaymentSheet({
     super.key,
@@ -49,8 +50,14 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
   final _formKey = GlobalKey<FormState>();
   final _amountController = TextEditingController();
   final _referenceController = TextEditingController();
+  final _notesController = TextEditingController();
+
   CustomerModel? _selectedCustomer;
+  DateTime _paymentDate = DateTime.now();
   PaymentMode _mode = PaymentMode.cash;
+  String _depositTo = 'CASH PAYMENT';
+  String _proofName = '';
+  bool _initializedAmount = false;
 
   @override
   void initState() {
@@ -61,9 +68,17 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final customers = SalesScope.of(context).customers;
+    final service = SalesScope.of(context);
+    final customers = service.customers;
     if (_selectedCustomer == null && customers.isNotEmpty) {
       _selectedCustomer = customers.first;
+    }
+    if (!_initializedAmount && _selectedCustomer != null) {
+      _initializedAmount = true;
+      final due = service.invoiceOutstandingForCustomer(_selectedCustomer!.id);
+      if (due > 0.01) {
+        _amountController.text = due.toStringAsFixed(2);
+      }
     }
   }
 
@@ -71,7 +86,42 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
   void dispose() {
     _amountController.dispose();
     _referenceController.dispose();
+    _notesController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _paymentDate,
+      firstDate: DateTime(2024),
+      lastDate: DateTime(2030),
+    );
+    if (picked != null && mounted) {
+      setState(() => _paymentDate = picked);
+    }
+  }
+
+  void _toggleMockProof() {
+    setState(() {
+      if (_proofName.isEmpty) {
+        final slug = (_selectedCustomer?.shopName ?? 'payment')
+            .toLowerCase()
+            .replaceAll(RegExp(r'[^a-z0-9]+'), '_');
+        _proofName = 'proof_$slug.jpg';
+      } else {
+        _proofName = '';
+      }
+    });
+  }
+
+  void _onCustomerChanged(CustomerModel? val, SalesDataService service) {
+    if (val == null) return;
+    setState(() {
+      _selectedCustomer = val;
+      final due = service.invoiceOutstandingForCustomer(val.id);
+      _amountController.text = due > 0.01 ? due.toStringAsFixed(2) : '';
+    });
   }
 
   void _submit() {
@@ -87,6 +137,10 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
       mode: _mode,
       orderId: widget.orderId,
       reference: _referenceController.text,
+      depositTo: _depositTo,
+      proofName: _proofName,
+      notes: _notesController.text,
+      collectedAt: _paymentDate,
     );
 
     Navigator.of(context).pop();
@@ -101,6 +155,12 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
   Widget build(BuildContext context) {
     final service = SalesScope.of(context);
     final customers = service.customers;
+    final activeCustomer = customers.contains(_selectedCustomer)
+        ? _selectedCustomer
+        : (customers.isNotEmpty ? customers.first : null);
+    final outstandingBalance = activeCustomer != null
+        ? service.invoiceOutstandingForCustomer(activeCustomer.id)
+        : 0.0;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -109,8 +169,10 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
         AppSpacing.md,
         MediaQuery.of(context).viewInsets.bottom + AppSpacing.md,
       ),
-      child: Form(
-        key: _formKey,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.88,
+        ),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -126,104 +188,89 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
-              const Text(
-                'Record Payment Collection',
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.colorTextHeading,
-                ),
-              ),
-              const SizedBox(height: 14),
-              DropdownButtonFormField<CustomerModel>(
-                key: ValueKey(_selectedCustomer?.id),
-                initialValue: customers.contains(_selectedCustomer)
-                    ? _selectedCustomer
-                    : (customers.isNotEmpty ? customers.first : null),
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Customer',
-                  prefixIcon: Icon(Icons.storefront_outlined, size: 18),
-                ),
-                items: customers
-                    .map(
-                      (c) => DropdownMenuItem<CustomerModel>(
-                        value: c,
-                        child: Text(
-                          c.shopName,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Record Payment Collection',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.colorTextHeading,
                       ),
-                    )
-                    .toList(),
-                onChanged: (val) => setState(() => _selectedCustomer = val),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    visualDensity: VisualDensity.compact,
+                    tooltip: 'Close',
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: 20,
+                      color: AppColors.colorTextSecondary,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 14),
-              AntInput(
-                label: 'Amount (₹)',
-                hintText: 'e.g. 2500',
-                controller: _amountController,
-                prefixIcon: Icons.currency_rupee_rounded,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                isRequired: true,
-                validator: (val) {
-                  final parsed = double.tryParse((val ?? '').trim());
-                  if (parsed == null || parsed <= 0) {
-                    return 'Enter an amount greater than 0';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 14),
-              const Text(
-                'Payment Mode',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.colorTextBody,
+              const SizedBox(height: 12),
+              RecordPaymentForm(
+                formKey: _formKey,
+                amountController: _amountController,
+                referenceController: _referenceController,
+                notesController: _notesController,
+                outstandingBalance: outstandingBalance,
+                enforceMaxOutstanding: false,
+                paymentDate: _paymentDate,
+                mode: _mode,
+                depositTo: _depositTo,
+                proofName: _proofName,
+                onPickDate: _pickDate,
+                onModeChanged: (val) => setState(() {
+                  _mode = val;
+                  _depositTo = RecordPaymentForm.defaultDepositForMode(val);
+                }),
+                onDepositChanged: (val) => setState(() => _depositTo = val),
+                onToggleProof: _toggleMockProof,
+                onCancel: () => Navigator.of(context).pop(),
+                onSave: _submit,
+                topField: DropdownButtonFormField<CustomerModel>(
+                  key: ValueKey(activeCustomer?.id),
+                  initialValue: activeCustomer,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: 'Customer',
+                    isDense: true,
+                    prefixIcon: const Icon(Icons.storefront_outlined, size: 18),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                      borderSide:
+                          const BorderSide(color: AppColors.colorBorder),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                      borderSide:
+                          const BorderSide(color: AppColors.colorBorder),
+                    ),
+                  ),
+                  items: customers
+                      .map(
+                        (c) => DropdownMenuItem<CustomerModel>(
+                          value: c,
+                          child: Text(
+                            c.shopName,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 13.5),
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (val) => _onCustomerChanged(val, service),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: PaymentMode.values.map((mode) {
-                  final selected = _mode == mode;
-                  return ChoiceChip(
-                    label: Text(mode.label),
-                    selected: selected,
-                    selectedColor: AppColors.brandGoldSurface,
-                    backgroundColor: AppColors.colorBgLayout,
-                    side: BorderSide(
-                      color: selected
-                          ? AppColors.brandGold
-                          : AppColors.colorBorder,
-                    ),
-                    labelStyle: TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w600,
-                      color: selected
-                          ? AppColors.brandForestGreen
-                          : AppColors.colorTextSecondary,
-                    ),
-                    onSelected: (_) => setState(() => _mode = mode),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 14),
-              AntInput(
-                label: 'Reference / UTR (Optional)',
-                hintText: 'UPI Ref or Cheque number',
-                controller: _referenceController,
-                prefixIcon: Icons.tag_rounded,
-              ),
-              const SizedBox(height: 18),
-              AntButton(
-                label: 'Confirm Collection',
-                icon: Icons.check_circle_outline,
-                onPressed: _submit,
               ),
             ],
           ),

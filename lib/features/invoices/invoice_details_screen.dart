@@ -3,10 +3,12 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/invoice_model.dart';
+import '../../models/payment_model.dart';
 import '../../services/sales_data_service.dart';
 import '../../shared/components/ant_card.dart';
 import '../../shared/components/ant_tag.dart';
 import '../../shared/widgets/giant_merchants_app_bar.dart';
+import '../payments/widgets/edit_payment_dialog.dart';
 import '../payments/widgets/record_payment_dialog.dart';
 
 /// Invoice details page opened when tapping an invoice row:
@@ -47,6 +49,7 @@ class _InvoiceDetailsScreenState extends State<InvoiceDetailsScreen> {
     }
 
     final invoice = service.invoices[idx];
+    final recordedPayments = service.paymentsForInvoice(invoice.id);
     final paidAmount = service.paidAmountForInvoice(invoice.id);
     final outstanding = service.outstandingForInvoice(invoice);
     final isPending = outstanding > 0.01;
@@ -192,6 +195,24 @@ class _InvoiceDetailsScreenState extends State<InvoiceDetailsScreen> {
               )
             else
               _InvoiceSummaryView(invoice: invoice),
+            if (recordedPayments.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              _PaymentsRecordedCard(
+                payments: recordedPayments,
+                salesPersonName: service.currentEmployee.name,
+                onEditPayment: (payment) {
+                  final otherPaid = paidAmount - payment.effectiveAppliedAmount;
+                  final canApplyUpTo =
+                      (invoice.amount - otherPaid).clamp(0.0, invoice.amount);
+                  EditPaymentDialog.show(
+                    context,
+                    payment: payment,
+                    invoice: invoice,
+                    canApplyUpTo: canApplyUpTo,
+                  );
+                },
+              ),
+            ],
           ],
         ),
       ),
@@ -1309,6 +1330,112 @@ class _InvoiceSummaryView extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _PaymentsRecordedCard extends StatelessWidget {
+  const _PaymentsRecordedCard({
+    required this.payments,
+    required this.salesPersonName,
+    required this.onEditPayment,
+  });
+
+  final List<PaymentModel> payments;
+  final String salesPersonName;
+  final ValueChanged<PaymentModel> onEditPayment;
+
+  @override
+  Widget build(BuildContext context) {
+    return AntCard(
+      key: const Key('payments_recorded_card'),
+      borderRadius: 12,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Payments recorded',
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w700,
+              color: AppColors.colorTextHeading,
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Divider(height: 1, color: AppColors.colorSplit),
+          for (int i = 0; i < payments.length; i++) ...[
+            if (i > 0) const Divider(height: 1, color: AppColors.colorSplit),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${payments[i].receiptNumber} · ${payments[i].mode.label}',
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.colorTextHeading,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${AppFormatters.formatSlashDate(payments[i].collectedAt)} · $salesPersonName',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.colorTextTertiary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text(
+                    AppFormatters.formatCurrency(
+                      payments[i].effectiveAppliedAmount,
+                    ),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.colorTextHeading,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  OutlinedButton.icon(
+                    key: Key('edit_recorded_payment_${payments[i].id}'),
+                    onPressed: () => onEditPayment(payments[i]),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.brandGoldDeep,
+                      backgroundColor: AppColors.brandGoldSurface,
+                      side: const BorderSide(color: AppColors.brandGoldBorder),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    icon: const Icon(Icons.edit_outlined, size: 15),
+                    label: const Text(
+                      'Edit',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

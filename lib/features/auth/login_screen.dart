@@ -7,7 +7,7 @@ import '../../services/sales_data_service.dart';
 import '../../shared/components/ant_card.dart';
 import '../../shared/components/ant_input.dart';
 import '../../shared/widgets/giant_merchants_logo.dart';
-import '../../shared/widgets/gold_diamond_pattern.dart';
+// import '../../shared/widgets/gold_diamond_pattern.dart';
 
 /// Animated sign-in screen featuring the Giant Merchants logo with a golden
 /// breathing aura and staggered entrance transitions.
@@ -130,13 +130,13 @@ class _LoginScreenState extends State<LoginScreen>
         ),
         child: Stack(
           children: [
-            const Positioned.fill(
-              child: GoldDiamondPattern(
-                opacity: 0.16,
-                cellSize: 32,
-                diamondRadius: 10.5,
-              ),
-            ),
+            // const Positioned.fill(
+            //   child: GoldDiamondPattern(
+            //     opacity: 0.16,
+            //     cellSize: 32,
+            //     diamondRadius: 10.5,
+            //   ),
+            // ),
             SafeArea(
           child: Center(
             child: SingleChildScrollView(

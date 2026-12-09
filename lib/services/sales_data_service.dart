@@ -1376,10 +1376,14 @@ class SalesDataService extends ChangeNotifier {
       .where((i) => i.customer.id == customerId)
       .toList(growable: false);
 
+  List<PaymentModel> paymentsForInvoice(String invoiceId) => _payments
+      .where((p) => p.invoiceId == invoiceId)
+      .toList(growable: false);
+
   double paidAmountForInvoice(String invoiceId) {
     return _payments
         .where((p) => p.invoiceId == invoiceId)
-        .fold<double>(0.0, (sum, p) => sum + p.amount);
+        .fold<double>(0.0, (sum, p) => sum + p.effectiveAppliedAmount);
   }
 
   double outstandingForInvoice(InvoiceModel invoice) {
@@ -1880,6 +1884,13 @@ class SalesDataService extends ChangeNotifier {
     _payments.insert(0, payment);
     notifyListeners();
     return payment;
+  }
+
+  void updatePayment(PaymentModel updatedPayment) {
+    final index = _payments.indexWhere((p) => p.id == updatedPayment.id);
+    if (index == -1) return;
+    _payments[index] = updatedPayment;
+    notifyListeners();
   }
 
   void markOverdueInvoiceRead(String invoiceId) {

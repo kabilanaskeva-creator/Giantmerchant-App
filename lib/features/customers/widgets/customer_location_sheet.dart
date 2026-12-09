@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/utils/app_feedback.dart';
 import '../../../models/customer_model.dart';
-import '../../../services/sales_data_service.dart';
-import '../../../shared/components/ant_tag.dart';
 
-/// Modal bottom sheet displaying a customer's beat, full address, and
-/// editable GPS/landmark pin with Copy Address and Save Location actions.
-class CustomerLocationSheet extends StatefulWidget {
+/// Compact popup dialog showing the customer's saved map location / address
+/// with `Cancel` and `Navigate to Map` actions.
+class CustomerLocationSheet extends StatelessWidget {
   const CustomerLocationSheet({
     super.key,
     required this.customer,
@@ -21,247 +19,183 @@ class CustomerLocationSheet extends StatefulWidget {
     BuildContext context, {
     required CustomerModel customer,
   }) {
-    return showModalBottomSheet<void>(
+    return showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.colorBgContainer,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
-      ),
+      barrierDismissible: true,
       builder: (_) => CustomerLocationSheet(customer: customer),
     );
   }
 
-  @override
-  State<CustomerLocationSheet> createState() => _CustomerLocationSheetState();
-}
+  /// Resolves the Google Maps URI from the customer's saved map link/pin,
+  /// falling back to a Google Maps search for their shop address.
+  static Uri resolveGoogleMapsUri(CustomerModel customer) {
+    final pin = customer.locationPin.trim();
+    if (pin.isNotEmpty) {
+      final parsed = Uri.tryParse(pin);
+      if (parsed != null &&
+          (parsed.scheme == 'http' || parsed.scheme == 'https')) {
+        return parsed;
+      }
+      return Uri.https(
+        'www.google.com',
+        '/maps/search/',
+        {'api': '1', 'query': pin},
+      );
+    }
 
-class _CustomerLocationSheetState extends State<CustomerLocationSheet> {
-  late final TextEditingController _pinController;
-
-  @override
-  void initState() {
-    super.initState();
-    _pinController = TextEditingController(text: widget.customer.locationPin);
-  }
-
-  @override
-  void dispose() {
-    _pinController.dispose();
-    super.dispose();
-  }
-
-  String get _formattedAddress {
-    final c = widget.customer;
     final parts = [
-      if (c.address.isNotEmpty) c.address,
-      if (c.city.isNotEmpty) c.city,
-      if (c.state.isNotEmpty) c.state,
-      if (c.pinCode.isNotEmpty) c.pinCode,
+      customer.shopName,
+      if (customer.address.isNotEmpty) customer.address,
+      if (customer.city.isNotEmpty) customer.city,
+      if (customer.state.isNotEmpty) customer.state,
+      if (customer.pinCode.isNotEmpty) customer.pinCode,
     ];
-    return parts.isNotEmpty ? parts.join(', ') : c.beat;
-  }
-
-  void _copyAddress() {
-    final text = [
-      widget.customer.shopName,
-      _formattedAddress,
-      if (_pinController.text.trim().isNotEmpty) _pinController.text.trim(),
-    ].join('\n');
-    Clipboard.setData(ClipboardData(text: text));
-    AppFeedback.showMessage(
-      context,
-      'Copied ${widget.customer.shopName} location.',
-      isSuccess: true,
+    final query = parts.where((p) => p.trim().isNotEmpty).join(', ');
+    return Uri.https(
+      'www.google.com',
+      '/maps/search/',
+      {'api': '1', 'query': query.isNotEmpty ? query : customer.beat},
     );
   }
 
-  void _saveLocationPin() {
-    final service = SalesScope.of(context);
-    service.updateCustomer(
-      widget.customer.copyWith(locationPin: _pinController.text.trim()),
-    );
+  String get _subtitle {
+    final pin = customer.locationPin.trim();
+    if (pin.isNotEmpty) return pin;
+    final parts = [
+      if (customer.address.isNotEmpty) customer.address,
+      if (customer.city.isNotEmpty) customer.city,
+      if (customer.state.isNotEmpty) customer.state,
+      if (customer.pinCode.isNotEmpty) customer.pinCode,
+    ];
+    return parts.isNotEmpty ? parts.join(', ') : customer.beat;
+  }
+
+  Future<void> _navigateToMap(BuildContext context) async {
+    final uri = resolveGoogleMapsUri(customer);
     Navigator.of(context).pop();
-    AppFeedback.showMessage(
-      context,
-      'Updated location for ${widget.customer.shopName}.',
-      isSuccess: true,
+    final launched = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
     );
+    if (!launched && context.mounted) {
+      AppFeedback.showMessage(
+        context,
+        'Could not open Google Maps.',
+        isError: true,
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.md,
-        AppSpacing.md + bottomInset,
+    return Dialog(
+      backgroundColor: AppColors.colorBgContainer,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: const BoxDecoration(
-                    color: AppColors.brandGold,
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.location_on_outlined,
-                    size: 21,
-                    color: AppColors.brandDarkForestGreen,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        widget.customer.shopName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.colorTextHeading,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          Text(
-                            widget.customer.customerCode,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: AppColors.colorTextSecondary,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          AntTag(
-                            label: widget.customer.beat,
-                            tone: AntTagTone.gold,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(
-                    Icons.close_rounded,
-                    size: 20,
-                    color: AppColors.colorTextTertiary,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.colorBgLayout,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.brandGoldBorder),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
+        child: Padding(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
-                  const Text(
-                    'SHOP ADDRESS',
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.6,
-                      color: AppColors.colorTextSecondary,
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: const BoxDecoration(
+                      color: AppColors.brandGold,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.location_on_outlined,
+                      size: 20,
+                      color: AppColors.brandDarkForestGreen,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    _formattedAddress,
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      height: 1.4,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.colorText,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          customer.shopName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.colorTextHeading,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _subtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            color: AppColors.colorTextSecondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'GPS Coordinates / Landmark Pin',
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: AppColors.colorTextBody,
-              ),
-            ),
-            const SizedBox(height: 6),
-            TextFormField(
-              key: const Key('customer_location_pin_input'),
-              controller: _pinController,
-              decoration: const InputDecoration(
-                hintText: 'e.g. 12.9815° N, 80.2432° E or Near Main Bus Stop',
-                prefixIcon: Icon(
-                  Icons.pin_drop_outlined,
-                  size: 18,
-                  color: AppColors.brandForestGreen,
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    key: const Key('copy_customer_location_btn'),
-                    onPressed: _copyAddress,
-                    icon: const Icon(Icons.copy_rounded, size: 16),
-                    label: const Text('Copy Address'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.brandForestGreen,
-                      side: const BorderSide(color: AppColors.brandGoldBorder),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      key: const Key('location_cancel_btn'),
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.colorTextHeading,
+                        side: const BorderSide(color: AppColors.colorBorder),
+                        padding: const EdgeInsets.symmetric(vertical: 11),
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(AppSpacing.radiusMd),
+                        ),
+                      ),
+                      child: const Text(
+                        'Cancel',
+                        style: TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: ElevatedButton.icon(
-                    key: const Key('save_customer_location_btn'),
-                    onPressed: _saveLocationPin,
-                    icon: const Icon(Icons.check_rounded, size: 17),
-                    label: const Text('Save Location'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.brandForestGreen,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      key: const Key('location_navigate_map_btn'),
+                      onPressed: () => _navigateToMap(context),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.brandForestGreen,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(vertical: 11),
+                        shape: RoundedRectangleBorder(
+                          borderRadius:
+                              BorderRadius.circular(AppSpacing.radiusMd),
+                        ),
+                      ),
+                      icon: const Icon(Icons.directions_outlined, size: 17),
+                      label: const Text(
+                        'Navigate to Map',
+                        style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

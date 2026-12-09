@@ -5,6 +5,7 @@ import '../../models/customer_model.dart';
 import '../../services/sales_data_service.dart';
 import '../../shared/components/ant_card.dart';
 import '../../shared/components/ant_empty_state.dart';
+import '../../shared/widgets/app_bar_add_button.dart';
 import '../../shared/widgets/giant_merchants_app_bar.dart';
 import '../orders/new_order_screen.dart';
 import '../payments/widgets/record_payment_dialog.dart';
@@ -270,16 +271,18 @@ class _CustomersScreenState extends State<CustomersScreen> {
         title: 'Customers',
         showLogo: false,
         actions: [
-          IconButton(
-            tooltip: 'Add Customer',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const AddCustomerScreen(),
-                ),
-              );
-            },
-            icon: const Icon(Icons.person_add_alt_1_outlined),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: AppBarAddButton(
+              key: const Key('customers_appbar_add_btn'),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const AddCustomerScreen(),
+                  ),
+                );
+              },
+            ),
           ),
         ],
       ),

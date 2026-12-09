@@ -527,8 +527,8 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
           phone: formattedMobile.isNotEmpty ? formattedMobile : existing.phone,
           workPhone: formattedWork,
           beat: _selectedBeat,
-          tier: _selectedTier ?? CustomerTier.tier1,
-          hasTier: _selectedTier != null,
+          tier: existing.tier,
+          hasTier: existing.hasTier,
           customerType: _customerType,
           salutation: _salutation,
           firstName: _firstNameController.text.trim(),
@@ -730,58 +730,45 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                           label: 'Customer Tier',
                           tooltip:
                               'Assign Tier 1–3 wholesale pricing floor for this customer',
-                          helper:
-                              'Without a tier, salespeople cannot place sales app orders for this customer.',
-                          field: DropdownButtonFormField<CustomerTier?>(
-                            initialValue: _selectedTier,
-                            isExpanded: true,
-                            decoration: const InputDecoration(
-                              hintText: 'Select a tier',
-                            ),
-                            items: [
-                              const DropdownMenuItem<CustomerTier?>(
-                                value: null,
-                                child: Text(
-                                  'No tier',
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    color: AppColors.colorTextSecondary,
+                          helper: _isEditing
+                              ? 'Customer tier cannot be edited for existing customers.'
+                              : 'Without a tier, salespeople cannot place sales app orders for this customer.',
+                          field: _isEditing
+                              ? InputDecorator(
+                                  key: const Key('customer_tier_dropdown'),
+                                  decoration: const InputDecoration(
+                                    fillColor: AppColors.brandGoldSurface,
+                                    suffixIcon: Icon(
+                                      Icons.lock_outline_rounded,
+                                      size: 16,
+                                      color: AppColors.colorTextQuaternary,
+                                    ),
                                   ),
-                                ),
-                              ),
-                              ...CustomerTier.values.map(
-                                (tier) => DropdownMenuItem<CustomerTier?>(
-                                  value: tier,
-                                  child: Row(
-                                    children: [
-                                      AntTag(
-                                        label: tier.label,
-                                        tone: AntTag.toneForTier(tier),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Flexible(
-                                        child: Text(
-                                          tier == CustomerTier.tier1
-                                              ? 'Lowest wholesale pricing'
-                                              : tier == CustomerTier.tier2
-                                                  ? 'Standard wholesale pricing'
-                                                  : 'Retail / regular pricing',
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(
-                                            fontSize: 13,
-                                            color: AppColors.colorTextSecondary,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                                  child: _buildTierOptionRow(_selectedTier),
+                                )
+                              : DropdownButtonFormField<CustomerTier?>(
+                                  key: const Key('customer_tier_dropdown'),
+                                  initialValue: _selectedTier,
+                                  isExpanded: true,
+                                  decoration: const InputDecoration(
+                                    hintText: 'Select a tier',
                                   ),
+                                  items: [
+                                    DropdownMenuItem<CustomerTier?>(
+                                      value: null,
+                                      child: _buildTierOptionRow(null),
+                                    ),
+                                    ...CustomerTier.values.map(
+                                      (tier) =>
+                                          DropdownMenuItem<CustomerTier?>(
+                                        value: tier,
+                                        child: _buildTierOptionRow(tier),
+                                      ),
+                                    ),
+                                  ],
+                                  onChanged: (value) =>
+                                      setState(() => _selectedTier = value),
                                 ),
-                              ),
-                            ],
-                            onChanged: (value) =>
-                                setState(() => _selectedTier = value),
-                          ),
                         ),
                         const SizedBox(height: 14),
                         _ErpFormRow(
@@ -2073,6 +2060,43 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
           );
         },
       ),
+    );
+  }
+
+  Widget _buildTierOptionRow(CustomerTier? tier) {
+    if (tier == null) {
+      return const Text(
+        'No tier',
+        style: TextStyle(
+          fontSize: 13.5,
+          color: AppColors.colorTextSecondary,
+        ),
+      );
+    }
+    final description = tier == CustomerTier.tier1
+        ? 'Lowest wholesale pricing'
+        : tier == CustomerTier.tier2
+            ? 'Standard wholesale pricing'
+            : 'Retail / regular pricing';
+    return Row(
+      children: [
+        AntTag(
+          label: tier.label,
+          tone: AntTag.toneForTier(tier),
+        ),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            description,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.colorTextSecondary,
+            ),
+          ),
+        ),
+      ],
     );
   }
 

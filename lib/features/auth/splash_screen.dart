@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
-import '../../shared/widgets/gold_diamond_pattern.dart';
+// import '../../shared/widgets/gold_diamond_pattern.dart';
 
 /// Branded launch splash screen referencing the centered emblem + title +
 /// subtitle + loader composition, themed with Giant Merchants Black & Gold.
@@ -99,13 +99,13 @@ class _SplashScreenState extends State<SplashScreen>
         ),
         child: Stack(
           children: [
-            const Positioned.fill(
-              child: GoldDiamondPattern(
-                opacity: 0.16,
-                cellSize: 32,
-                diamondRadius: 10.5,
-              ),
-            ),
+            // const Positioned.fill(
+            //   child: GoldDiamondPattern(
+            //     opacity: 0.16,
+            //     cellSize: 32,
+            //     diamondRadius: 10.5,
+            //   ),
+            // ),
             SafeArea(
           child: Center(
             child: Column(

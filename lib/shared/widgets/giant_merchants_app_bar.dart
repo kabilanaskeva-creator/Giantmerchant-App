@@ -3,7 +3,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../components/ant_badge.dart';
 import 'giant_merchants_logo.dart';
-import 'gold_diamond_pattern.dart';
+// import 'gold_diamond_pattern.dart';
 
 /// Top AppBar matching the Giant Merchants obsidian bar with gold bottom line,
 /// exact circular logo emblem, title, and Ant Design notification bell badge.
@@ -47,14 +47,14 @@ class GiantMerchantsAppBar extends StatelessWidget
       color: AppColors.brandForestGreen,
       child: Stack(
         children: [
-          const Positioned.fill(
-            child: GoldDiamondPattern(
-              opacity: 0.20,
-              cellSize: 26,
-              diamondRadius: 8.5,
-              showTopHairline: true,
-            ),
-          ),
+          // const Positioned.fill(
+          //   child: GoldDiamondPattern(
+          //     opacity: 0.20,
+          //     cellSize: 26,
+          //     diamondRadius: 8.5,
+          //     showTopHairline: true,
+          //   ),
+          // ),
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [

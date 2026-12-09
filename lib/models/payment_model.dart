@@ -28,6 +28,7 @@ class PaymentModel {
     required this.collectedAt,
     this.orderId,
     this.invoiceId,
+    this.appliedAmount,
     this.reference = '',
     this.depositTo = 'Cash in Hand',
     this.proofName = '',
@@ -42,8 +43,38 @@ class PaymentModel {
   final DateTime collectedAt;
   final String? orderId;
   final String? invoiceId;
+  final double? appliedAmount;
   final String reference;
   final String depositTo;
   final String proofName;
   final String notes;
+
+  double get effectiveAppliedAmount => appliedAmount ?? amount;
+
+  PaymentModel copyWith({
+    double? amount,
+    PaymentMode? mode,
+    DateTime? collectedAt,
+    double? appliedAmount,
+    String? reference,
+    String? depositTo,
+    String? proofName,
+    String? notes,
+  }) {
+    return PaymentModel(
+      id: id,
+      receiptNumber: receiptNumber,
+      customer: customer,
+      amount: amount ?? this.amount,
+      mode: mode ?? this.mode,
+      collectedAt: collectedAt ?? this.collectedAt,
+      orderId: orderId,
+      invoiceId: invoiceId,
+      appliedAmount: appliedAmount ?? this.appliedAmount,
+      reference: reference ?? this.reference,
+      depositTo: depositTo ?? this.depositTo,
+      proofName: proofName ?? this.proofName,
+      notes: notes ?? this.notes,
+    );
+  }
 }

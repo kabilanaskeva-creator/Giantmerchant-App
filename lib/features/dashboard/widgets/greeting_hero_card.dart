@@ -3,7 +3,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../models/employee_model.dart';
-import '../../../shared/widgets/gold_diamond_pattern.dart';
+// import '../../../shared/widgets/gold_diamond_pattern.dart';
 
 /// Dark obsidian hero card displaying dynamic time greeting, employee name
 /// in gold, formatted date, and circular gold initial avatar.
@@ -52,13 +52,13 @@ class GreetingHeroCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl - 1),
         child: Stack(
           children: [
-            const Positioned.fill(
-              child: GoldDiamondPattern(
-                opacity: 0.15,
-                cellSize: 28,
-                diamondRadius: 9,
-              ),
-            ),
+            // const Positioned.fill(
+            //   // child: GoldDiamondPattern(
+            //   //   opacity: 0.15,
+            //   //   cellSize: 28,
+            //   //   diamondRadius: 9,
+            //   // ),
+            // ),
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.lg,
