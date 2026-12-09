@@ -118,10 +118,12 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
             _CustomerHeroCard(
               customer: customer,
               initials: _twoLetterInitials(customer.shopName),
-              onLocationTap: () => CustomerLocationSheet.show(
-                context,
-                customer: customer,
-              ),
+              onLocationTap: customer.isAssigned
+                  ? () => CustomerLocationSheet.show(
+                        context,
+                        customer: customer,
+                      )
+                  : null,
             ),
             const SizedBox(height: AppSpacing.md),
             Row(
@@ -296,7 +298,7 @@ class _CustomerHeroCard extends StatelessWidget {
 
   final CustomerModel customer;
   final String initials;
-  final VoidCallback onLocationTap;
+  final VoidCallback? onLocationTap;
 
   @override
   Widget build(BuildContext context) {
@@ -404,43 +406,45 @@ class _CustomerHeroCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
-          InkWell(
-            key: const Key('customer_hero_location_btn'),
-            onTap: onLocationTap,
-            borderRadius: BorderRadius.circular(12),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: const BoxDecoration(
-                      color: AppColors.brandGold,
-                      shape: BoxShape.circle,
+          if (onLocationTap != null) ...[
+            const SizedBox(width: 10),
+            InkWell(
+              key: const Key('customer_hero_location_btn'),
+              onTap: onLocationTap,
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: const BoxDecoration(
+                        color: AppColors.brandGold,
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.location_on_outlined,
+                        size: 22,
+                        color: AppColors.brandDarkForestGreen,
+                      ),
                     ),
-                    alignment: Alignment.center,
-                    child: const Icon(
-                      Icons.location_on_outlined,
-                      size: 22,
-                      color: AppColors.brandDarkForestGreen,
+                    const SizedBox(height: 5),
+                    const Text(
+                      'Location',
+                      style: TextStyle(
+                        color: AppColors.brandGoldLight,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 5),
-                  const Text(
-                    'Location',
-                    style: TextStyle(
-                      color: AppColors.brandGoldLight,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
+          ],
         ],
       ),
     );

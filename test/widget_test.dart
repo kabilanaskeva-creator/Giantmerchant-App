@@ -1316,9 +1316,12 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
 
-    // 3. Location icon on CustomerCard opens simple Navigate to Map + Cancel popup
+    // 3. Location icon on CustomerCard is shown for assigned/created customers
+    // (cust-1) and hidden for unassigned customers (cust-4)
     await tester.tap(find.text('Customers').first);
     await tester.pumpAndSettle();
+    expect(find.byKey(const Key('customer_card_location_cust-1')), findsOneWidget);
+    expect(find.byKey(const Key('customer_card_location_cust-4')), findsNothing);
     await tester.tap(find.byKey(const Key('customer_card_location_cust-1')));
     await tester.pumpAndSettle();
     expect(find.text('Navigate to Map'), findsOneWidget);
@@ -1326,7 +1329,16 @@ void main() {
     await tester.tap(find.byKey(const Key('location_cancel_btn')));
     await tester.pumpAndSettle();
 
+    // Unassigned customer detail screen also hides Location button
+    await tester.ensureVisible(find.text('Velachery Food Bazar'));
+    await tester.tap(find.text('Velachery Food Bazar'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('customer_hero_location_btn')), findsNothing);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
     // 4. Open Sri Lakshmi Super Market -> Invoice INV-00001 -> Record ₹200 -> Edit to ₹300
+    await tester.ensureVisible(find.text('Sri Lakshmi Super Market').first);
     await tester.tap(find.text('Sri Lakshmi Super Market').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Invoice').last);

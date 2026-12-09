@@ -228,10 +228,12 @@ class _CustomersScreenState extends State<CustomersScreen> {
                         ordersCount: service.orderCountForCustomer(customer.id),
                         dueAmount:
                             service.invoiceOutstandingForCustomer(customer.id),
-                        onLocationTap: () => CustomerLocationSheet.show(
-                          context,
-                          customer: customer,
-                        ),
+                        onLocationTap: customer.isAssigned
+                            ? () => CustomerLocationSheet.show(
+                                  context,
+                                  customer: customer,
+                                )
+                            : null,
                         onCollectTap: () => _openCollectForCustomer(
                           context,
                           service,
