@@ -3,6 +3,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../services/sales_data_service.dart';
+import '../../shared/components/ant_date_range_dialog.dart';
 import '../../shared/widgets/giant_merchants_app_bar.dart';
 import '../../shared/widgets/giant_merchants_drawer.dart';
 import '../customers/add_customer_screen.dart';
@@ -40,13 +41,12 @@ class DashboardScreen extends StatelessWidget {
     SalesDataService service,
   ) async {
     final now = service.now;
-    final picked = await showDateRangePicker(
-      context: context,
+    final picked = await AntDateRangeDialog.show(
+      context,
       firstDate: DateTime(now.year - 2),
       lastDate: DateTime(now.year + 2),
-      initialDateRange: service.selectedRange,
-      helpText: 'Select reporting date range',
-      confirmText: 'Apply',
+      initialRange: service.selectedRange,
+      today: now,
     );
     if (picked != null) {
       service.updateDateRange(picked);

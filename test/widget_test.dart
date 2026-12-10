@@ -6,6 +6,8 @@ import 'package:sales_employee_app/main.dart';
 import 'package:sales_employee_app/models/customer_model.dart';
 import 'package:sales_employee_app/models/order_model.dart';
 import 'package:sales_employee_app/services/sales_data_service.dart';
+import 'package:sales_employee_app/shared/components/ant_date_range_dialog.dart';
+import 'package:sales_employee_app/shared/components/ant_date_range_picker.dart';
 
 void main() {
   DateTime fixedAfternoon() => DateTime(2026, 11, 28, 15, 24);
@@ -1385,5 +1387,65 @@ void main() {
     // Outstanding drops to ₹176.00 and Payments recorded updates to ₹300.00
     expect(find.text('₹176.00'), findsWidgets);
     expect(find.text('₹300.00'), findsOneWidget);
+  });
+
+  testWidgets('Dashboard opens compact date range dialog and applies range',
+      (WidgetTester tester) async {
+    useMobileViewport(tester);
+    final service = SalesDataService(
+      clock: fixedAfternoon,
+      initialAuthenticated: true,
+    );
+
+    await tester.pumpWidget(
+      GiantMerchantsApp(service: service, skipSplash: true),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(AntDateRangePicker));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AntDateRangeDialog), findsOneWidget);
+    expect(find.text('Select Date Range'), findsOneWidget);
+    expect(find.text('November 2026'), findsOneWidget);
+    expect(find.text('Last 7d'), findsOneWidget);
+
+    // Verify dialog card stays compact instead of filling the full 430x932 viewport.
+    final dialogCardFinder = find
+        .descendant(
+          of: find.byType(AntDateRangeDialog),
+          matching: find.byType(Material),
+        )
+        .first;
+    final dialogSize = tester.getSize(dialogCardFinder);
+    expect(dialogSize.width, lessThanOrEqualTo(320));
+    expect(dialogSize.height, lessThan(450));
+
+    // Pick a custom range (10 Nov -> 15 Nov) from the compact calendar grid.
+    final dialogFinder = find.byType(AntDateRangeDialog);
+    await tester.tap(find.descendant(of: dialogFinder, matching: find.text('10')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: dialogFinder, matching: find.text('15')));
+    await tester.pumpAndSettle();
+    expect(find.text('10/11/26 → 15/11/26'), findsOneWidget);
+
+    await tester.tap(find.descendant(of: dialogFinder, matching: find.text('Apply')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AntDateRangeDialog), findsNothing);
+    expect(find.text('Selected period'), findsOneWidget);
+    expect(find.text('10/11/26'), findsOneWidget);
+    expect(find.text('15/11/26'), findsOneWidget);
+
+    // Re-open and apply the Last 7d preset.
+    await tester.tap(find.byType(AntDateRangePicker));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Last 7d'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('22/11/26'), findsOneWidget);
+    expect(find.text('28/11/26'), findsOneWidget);
   });
 }
