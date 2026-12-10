@@ -228,27 +228,26 @@ class CustomerCard extends StatelessWidget {
                         Expanded(
                           child: SizedBox(
                             height: 38,
-                            child: OutlinedButton.icon(
+                            child: ElevatedButton.icon(
                               key: Key('customer_card_collect_${customer.id}'),
                               onPressed: onCollectTap,
                               icon: const Icon(
-                                Icons.account_balance_wallet_outlined,
-                                size: 16,
-                                color: AppColors.brandForestGreen,
+                                Icons.currency_rupee_rounded,
+                                size: 15,
+                                color: AppColors.brandDarkForestGreen,
                               ),
                               label: const Text(
                                 'Record payment',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.brandForestGreen,
+                                  color: AppColors.brandDarkForestGreen,
                                 ),
                               ),
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: AppColors.brandForestSurface,
-                                side: const BorderSide(
-                                  color: AppColors.colorSuccessBorder,
-                                ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.brandGold,
+                                foregroundColor: AppColors.brandDarkForestGreen,
+                                elevation: 0,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(999),
                                 ),
@@ -274,7 +273,7 @@ class CustomerCard extends StatelessWidget {
                                 color: AppColors.brandGold,
                               ),
                               label: const Text(
-                                'New Order',
+                                'Take Order',
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,

@@ -66,7 +66,7 @@ void main() {
     expect(find.text('B'), findsOneWidget);
 
     // Quick actions
-    expect(find.text('New Order'), findsOneWidget);
+    expect(find.text('Take Order'), findsOneWidget);
     expect(find.text('Add Customer'), findsOneWidget);
     expect(find.text('Customers'), findsWidgets);
     expect(find.text('My Orders'), findsOneWidget);
@@ -907,7 +907,7 @@ void main() {
     expect(find.text('Sri Lakshmi Super Market'), findsOneWidget);
     expect(find.text('INV-00001 · due 23/11/2026'), findsOneWidget);
     expect(find.text('Overdue by 5 days'), findsOneWidget);
-    expect(find.text('Collect'), findsOneWidget);
+    expect(find.text('Record payment'), findsOneWidget);
     expect(find.text('View invoice'), findsOneWidget);
 
     // Filter Unread 1 -> shows INV-00001
@@ -930,10 +930,8 @@ void main() {
 
     await tester.tap(find.text('All 1'));
     await tester.pumpAndSettle();
-    expect(find.text('Collect'), findsOneWidget);
-
-    // Tap Collect -> opens Record Payment modal prefilled with 476.00
-    await tester.tap(find.text('Collect'));
+    expect(find.text('Record payment'), findsOneWidget); 
+    await tester.tap(find.text('Record payment'));
     await tester.pumpAndSettle();
     expect(find.text('Record Payment for INV-00001'), findsOneWidget);
     expect(find.text('Balance due: ₹476.00'), findsOneWidget);

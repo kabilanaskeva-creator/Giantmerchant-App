@@ -590,55 +590,41 @@ class _OverdueInvoiceCard extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Material(
-                    color: AppColors.brandGold,
-                    borderRadius: BorderRadius.circular(8),
-                    child: InkWell(
-                      onTap: onCollect,
-                      borderRadius: BorderRadius.circular(8),
-                      child: Padding(
+                  Flexible(
+                    child: ElevatedButton.icon(
+                      onPressed: onCollect,
+                      icon: const Icon(
+                        Icons.currency_rupee_rounded,
+                        size: 14,
+                        color: AppColors.brandDarkForestGreen,
+                      ),
+                      label: const Text(
+                        'Record payment',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.brandDarkForestGreen,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.brandGold,
+                        foregroundColor: AppColors.brandDarkForestGreen,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 6,
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 16,
-                              height: 16,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: AppColors.brandDarkForestGreen,
-                                  width: 1.2,
-                                ),
-                              ),
-                              alignment: Alignment.center,
-                              child: const Text(
-                                '₹',
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w800,
-                                  height: 1.0,
-                                  color: AppColors.brandDarkForestGreen,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            const Text(
-                              'Collect',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.brandDarkForestGreen,
-                              ),
-                            ),
-                          ],
-                        ),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                     ),
                   ),
+                  const SizedBox(width: 8),
                   InkWell(
                     onTap: onViewInvoice,
                     borderRadius: BorderRadius.circular(6),
