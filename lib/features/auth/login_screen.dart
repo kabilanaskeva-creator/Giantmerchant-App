@@ -215,6 +215,8 @@ class _LoginScreenState extends State<LoginScreen>
                       child: AntCard(
                         borderRadius: AppSpacing.radiusXl,
                         padding: const EdgeInsets.all(AppSpacing.lg),
+                        backgroundColor: AppColors.brandGoldSurface,
+                        borderColor: AppColors.brandGold,
                         child: Form(
                           key: _formKey,
                           child: Column(

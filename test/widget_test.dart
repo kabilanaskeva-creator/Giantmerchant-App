@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sales_employee_app/core/theme/app_theme.dart';
 import 'package:sales_employee_app/features/customers/widgets/customer_location_sheet.dart';
+import 'package:sales_employee_app/features/orders/take_order_screen.dart';
+import 'package:sales_employee_app/features/orders/widgets/order_cart_sheet.dart';
 import 'package:sales_employee_app/main.dart';
 import 'package:sales_employee_app/models/customer_model.dart';
 import 'package:sales_employee_app/models/order_model.dart';
@@ -1447,5 +1449,57 @@ void main() {
 
     expect(find.text('22/11/26'), findsOneWidget);
     expect(find.text('28/11/26'), findsOneWidget);
+  });
+
+  testWidgets(
+      'TakeOrderScreen cart icon opens OrderCartSheet with product types, items, total, and Take Order button',
+      (WidgetTester tester) async {
+    useMobileViewport(tester);
+    final service = SalesDataService(
+      clock: fixedAfternoon,
+      initialAuthenticated: true,
+    );
+    final customer = service.customers.first;
+
+    await tester.pumpWidget(
+      SalesScope(
+        service: service,
+        child: MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: TakeOrderScreen(customer: customer),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Add 2 units of first product and 1 unit of second product
+    final addButtons = find.byIcon(Icons.add_rounded);
+    await tester.tap(addButtons.at(0));
+    await tester.pumpAndSettle();
+    await tester.tap(addButtons.at(0));
+    await tester.pumpAndSettle();
+    await tester.tap(addButtons.at(1));
+    await tester.pumpAndSettle();
+
+    // Tap AppBar cart icon
+    await tester.tap(find.byKey(const Key('take_order_cart_btn')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(OrderCartSheet), findsOneWidget);
+    expect(find.text('Order Cart'), findsOneWidget);
+    expect(find.text('Product Types'), findsOneWidget);
+    expect(find.text('Total Items'), findsOneWidget);
+    expect(find.text('Order Total'), findsOneWidget);
+    expect(find.text('2'), findsWidgets);
+    expect(find.text('3 units'), findsOneWidget);
+    expect(find.byKey(const Key('cart_sheet_take_order_btn')), findsOneWidget);
+    expect(find.text('Take Order'), findsOneWidget);
+
+    // Tap Take Order inside cart sheet -> stages order and opens MyOrdersScreen
+    await tester.tap(find.byKey(const Key('cart_sheet_take_order_btn')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('My Orders'), findsOneWidget);
+    expect(find.text('Current order'), findsOneWidget);
   });
 }

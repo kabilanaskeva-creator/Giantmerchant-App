@@ -19,6 +19,7 @@ import 'my_orders_screen.dart';
 import 'order_details_screen.dart';
 import 'widgets/catalog_product_card.dart';
 import 'widgets/category_grid.dart';
+import 'widgets/order_cart_sheet.dart';
 
 enum _ProductQuickFilter { all, inStock, added }
 
@@ -108,6 +109,53 @@ class _TakeOrderScreenState extends State<TakeOrderScreen> {
       }
     }
     return false;
+  }
+
+  void _setProductQuantity(String productId, int newQty) {
+    setState(() {
+      if (newQty <= 0) {
+        _quantities.remove(productId);
+      } else {
+        _quantities[productId] = newQty;
+      }
+    });
+  }
+
+  Future<void> _openCartSheet(SalesDataService service) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.colorBgContainer,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.radiusXl),
+        ),
+      ),
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            final items = _buildOrderItems(service.products);
+            final blocked = _hasPriceLimitViolation(
+              service,
+              widget.customer.tier,
+            );
+            return OrderCartSheet(
+              customer: widget.customer,
+              items: items,
+              isBlockedByPriceLimit: blocked,
+              onQuantityChanged: (productId, newQty) {
+                _setProductQuantity(productId, newQty);
+                setSheetState(() {});
+              },
+              onTakeOrder: () {
+                Navigator.of(sheetContext).pop();
+                _markOrderForReview(service);
+              },
+            );
+          },
+        );
+      },
+    );
   }
 
   void _markOrderForReview(SalesDataService service) {
@@ -326,12 +374,14 @@ class _TakeOrderScreenState extends State<TakeOrderScreen> {
           Padding(
             padding: const EdgeInsets.only(right: 10),
             child: Center(
-              child: AntBadge(
-                count: selectedItems.length,
-                badgeColor: AppColors.brandGold,
-                child: const Padding(
-                  padding: EdgeInsets.all(6),
-                  child: Icon(
+              child: IconButton(
+                key: const Key('take_order_cart_btn'),
+                tooltip: 'Order Cart',
+                onPressed: () => _openCartSheet(service),
+                icon: AntBadge(
+                  count: selectedItems.length,
+                  badgeColor: AppColors.brandGold,
+                  child: const Icon(
                     Icons.shopping_cart_outlined,
                     size: 21,
                     color: Colors.white,
@@ -672,15 +722,8 @@ class _TakeOrderScreenState extends State<TakeOrderScreen> {
                                     rate: rate,
                                     lowestAllowedRate: lowestLimit,
                                     showSku: service.settings.showSkuCodes,
-                                    onQuantityChanged: (newQty) {
-                                      setState(() {
-                                        if (newQty <= 0) {
-                                          _quantities.remove(product.id);
-                                        } else {
-                                          _quantities[product.id] = newQty;
-                                        }
-                                      });
-                                    },
+                                    onQuantityChanged: (newQty) =>
+                                        _setProductQuantity(product.id, newQty),
                                     onRateChanged: (newRate) {
                                       setState(() {
                                         _customRates[product.id] = newRate;
