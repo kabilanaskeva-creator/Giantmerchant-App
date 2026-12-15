@@ -9,8 +9,8 @@ import '../../shared/components/ant_input.dart';
 import '../../shared/widgets/giant_merchants_logo.dart';
 // import '../../shared/widgets/gold_diamond_pattern.dart';
 
-/// Animated sign-in screen featuring the Giant Merchants logo with a golden
-/// breathing aura and staggered entrance transitions.
+/// Animated sign-in screen featuring the Giant Merchants logo with staggered
+/// entrance transitions directly on the dark forest-green background.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -19,13 +19,12 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen>
-    with TickerProviderStateMixin {
+    with SingleTickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController(text: 'Basha');
   final _pinController = TextEditingController(text: '1234');
 
   late final AnimationController _entranceController;
-  late final AnimationController _pulseController;
   late final Animation<double> _logoScale;
   late final Animation<double> _logoFade;
   late final Animation<Offset> _titleSlide;
@@ -44,10 +43,6 @@ class _LoginScreenState extends State<LoginScreen>
       vsync: this,
       duration: const Duration(milliseconds: 950),
     );
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2200),
-    )..repeat(reverse: true);
 
     _logoScale = Tween<double>(begin: 0.78, end: 1.0).animate(
       CurvedAnimation(
@@ -93,7 +88,6 @@ class _LoginScreenState extends State<LoginScreen>
   void dispose() {
     _signInTimer?.cancel();
     _entranceController.dispose();
-    _pulseController.dispose();
     _nameController.dispose();
     _pinController.dispose();
     super.dispose();
@@ -148,34 +142,7 @@ class _LoginScreenState extends State<LoginScreen>
                     opacity: _logoFade,
                     child: ScaleTransition(
                       scale: _logoScale,
-                      child: AnimatedBuilder(
-                        animation: _pulseController,
-                        builder: (context, child) {
-                          final t = _pulseController.value;
-                          return Container(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Color.fromRGBO(
-                                    233,
-                                    198,
-                                    109,
-                                    0.18 + (0.20 * t),
-                                  ),
-                                  blurRadius: 18 + (14 * t),
-                                  spreadRadius: 1 + (3 * t),
-                                ),
-                              ],
-                            ),
-                            child: child,
-                          );
-                        },
-                        child: const GiantMerchantsLogo(
-                          size: 124,
-                          showGoldRing: true,
-                        ),
-                      ),
+                      child: const GiantMerchantsLogo(size: 124),
                     ),
                   ),
                   const SizedBox(height: 16),

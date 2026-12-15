@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_spacing.dart';
 import '../../core/utils/app_feedback.dart';
@@ -659,6 +660,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
       ),
       body: Form(
         key: _formKey,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: LayoutBuilder(
@@ -1118,6 +1120,10 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
               controller: _gstinController,
               textCapitalization: TextCapitalization.characters,
               maxLength: 15,
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
+                LengthLimitingTextInputFormatter(15),
+              ],
               validator: (v) {
                 if (!_requiresGstin) return null;
                 if (v == null || v.trim().length < 15) {
@@ -1154,6 +1160,18 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
             controller: _panController,
             textCapitalization: TextCapitalization.characters,
             maxLength: 10,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]')),
+              LengthLimitingTextInputFormatter(10),
+            ],
+            validator: (v) {
+              final text = (v ?? '').trim().toUpperCase();
+              if (text.isEmpty) return null;
+              if (!RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]$').hasMatch(text)) {
+                return 'Enter valid 10-character PAN (e.g. AILPA0279N)';
+              }
+              return null;
+            },
             decoration: const InputDecoration(
               counterText: '',
               hintText: 'e.g. AILPA0279N',
@@ -1603,6 +1621,18 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                 controller: pinCtrl,
                 keyboardType: TextInputType.number,
                 maxLength: 6,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(6),
+                ],
+                validator: (v) {
+                  final text = (v ?? '').trim();
+                  if (text.isEmpty) return null;
+                  if (text.length != 6) {
+                    return 'Enter valid 6-digit PIN code';
+                  }
+                  return null;
+                },
                 decoration: const InputDecoration(
                   counterText: '',
                   hintText: 'e.g. 636001',
@@ -2343,11 +2373,14 @@ class _PhonePrefixField extends StatelessWidget {
   Widget build(BuildContext context) {
     return FormField<String>(
       initialValue: controller.text,
+      autovalidateMode: AutovalidateMode.onUserInteraction,
       validator: (val) {
-        if (!requiredMobile) return null;
         final text = controller.text.trim();
-        if (text.isEmpty || text.length < 10) {
-          return 'Enter valid 10-digit mobile number';
+        if (requiredMobile && text.isEmpty) {
+          return 'Mobile number is required';
+        }
+        if (text.isNotEmpty && text.length != 10) {
+          return 'Enter valid 10-digit number';
         }
         return null;
       },
@@ -2395,6 +2428,10 @@ class _PhonePrefixField extends StatelessWidget {
                       controller: controller,
                       keyboardType: TextInputType.phone,
                       maxLength: 10,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(10),
+                      ],
                       onChanged: (val) => fieldState.didChange(val),
                       style: const TextStyle(
                         fontSize: 14,

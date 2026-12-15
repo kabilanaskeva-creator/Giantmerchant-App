@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_spacing.dart';
 import '../../../core/utils/app_feedback.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/payment_proof_picker.dart';
 import '../../../models/customer_model.dart';
 import '../../../models/payment_model.dart';
 import '../../../services/sales_data_service.dart';
@@ -58,6 +60,7 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
   String _depositTo = 'CASH PAYMENT';
   String _proofName = '';
   bool _initializedAmount = false;
+  bool _initializedDate = false;
 
   @override
   void initState() {
@@ -69,6 +72,10 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final service = SalesScope.of(context);
+    if (!_initializedDate) {
+      _initializedDate = true;
+      _paymentDate = AppFormatters.dateOnly(service.now);
+    }
     final customers = service.customers;
     if (_selectedCustomer == null && customers.isNotEmpty) {
       _selectedCustomer = customers.first;
@@ -91,28 +98,43 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
   }
 
   Future<void> _pickDate() async {
+    final today = AppFormatters.dateOnly(SalesScope.of(context).now);
+    final initial = _paymentDate.isAfter(today) ? today : _paymentDate;
     final picked = await showDatePicker(
       context: context,
-      initialDate: _paymentDate,
+      initialDate: initial,
       firstDate: DateTime(2024),
-      lastDate: DateTime(2030),
+      lastDate: today,
     );
     if (picked != null && mounted) {
       setState(() => _paymentDate = picked);
     }
   }
 
-  void _toggleMockProof() {
-    setState(() {
-      if (_proofName.isEmpty) {
-        final slug = (_selectedCustomer?.shopName ?? 'payment')
-            .toLowerCase()
-            .replaceAll(RegExp(r'[^a-z0-9]+'), '_');
-        _proofName = 'proof_$slug.jpg';
-      } else {
-        _proofName = '';
+  Future<void> _toggleMockProof() async {
+    if (_proofName.isNotEmpty) {
+      setState(() => _proofName = '');
+      return;
+    }
+    final slug = (_selectedCustomer?.shopName ?? 'payment')
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '_');
+    try {
+      final picked = await PaymentProofPicker.pickImageName(
+        fallbackName: 'proof_$slug.jpg',
+      );
+      if (picked != null && picked.isNotEmpty && mounted) {
+        setState(() => _proofName = picked);
       }
-    });
+    } on PlatformException catch (e) {
+      if (mounted) {
+        AppFeedback.showMessage(
+          context,
+          e.message ?? 'Permission denied to pick payment proof image.',
+          isError: true,
+        );
+      }
+    }
   }
 
   void _onCustomerChanged(CustomerModel? val, SalesDataService service) {

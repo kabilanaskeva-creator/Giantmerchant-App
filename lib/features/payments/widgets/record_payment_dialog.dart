@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/app_feedback.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/payment_proof_picker.dart';
 import '../../../models/invoice_model.dart';
 import '../../../models/payment_model.dart';
 import '../../../services/sales_data_service.dart';
@@ -49,6 +51,7 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
   PaymentMode _mode = PaymentMode.cash;
   String _depositTo = 'CASH PAYMENT';
   String _proofName = '';
+  bool _initializedDate = false;
 
   @override
   void initState() {
@@ -56,6 +59,15 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
     _amountController = TextEditingController(
       text: widget.outstandingBalance.toStringAsFixed(2),
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initializedDate) {
+      _initializedDate = true;
+      _paymentDate = AppFormatters.dateOnly(SalesScope.of(context).now);
+    }
   }
 
   @override
@@ -67,26 +79,41 @@ class _RecordPaymentDialogState extends State<RecordPaymentDialog> {
   }
 
   Future<void> _pickDate() async {
+    final today = AppFormatters.dateOnly(SalesScope.of(context).now);
+    final initial = _paymentDate.isAfter(today) ? today : _paymentDate;
     final picked = await showDatePicker(
       context: context,
-      initialDate: _paymentDate,
+      initialDate: initial,
       firstDate: DateTime(2024),
-      lastDate: DateTime(2030),
+      lastDate: today,
     );
     if (picked != null && mounted) {
       setState(() => _paymentDate = picked);
     }
   }
 
-  void _toggleMockProof() {
-    setState(() {
-      if (_proofName.isEmpty) {
-        _proofName =
-            'proof_${widget.invoice.invoiceNumber.toLowerCase()}.jpg';
-      } else {
-        _proofName = '';
+  Future<void> _toggleMockProof() async {
+    if (_proofName.isNotEmpty) {
+      setState(() => _proofName = '');
+      return;
+    }
+    try {
+      final picked = await PaymentProofPicker.pickImageName(
+        fallbackName:
+            'proof_${widget.invoice.invoiceNumber.toLowerCase()}.jpg',
+      );
+      if (picked != null && picked.isNotEmpty && mounted) {
+        setState(() => _proofName = picked);
       }
-    });
+    } on PlatformException catch (e) {
+      if (mounted) {
+        AppFeedback.showMessage(
+          context,
+          e.message ?? 'Permission denied to pick payment proof image.',
+          isError: true,
+        );
+      }
+    }
   }
 
   void _submit() {

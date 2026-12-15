@@ -1,18 +1,20 @@
 import 'customer_model.dart';
 
-enum PaymentMode { cash, upi, bankTransfer, cheque }
+enum PaymentMode { bankTransfer, cash, cheque, upi, neftRtgs }
 
 extension PaymentModeLabel on PaymentMode {
   String get label {
     switch (this) {
-      case PaymentMode.cash:
-        return 'Cash';
-      case PaymentMode.upi:
-        return 'UPI';
       case PaymentMode.bankTransfer:
         return 'Bank Transfer';
+      case PaymentMode.cash:
+        return 'Cash';
       case PaymentMode.cheque:
         return 'Cheque';
+      case PaymentMode.upi:
+        return 'UPI';
+      case PaymentMode.neftRtgs:
+        return 'NEFT/RTGS';
     }
   }
 }

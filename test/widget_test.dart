@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sales_employee_app/core/theme/app_theme.dart';
+import 'package:sales_employee_app/core/utils/payment_proof_picker.dart';
 import 'package:sales_employee_app/features/customers/widgets/customer_location_sheet.dart';
 import 'package:sales_employee_app/features/orders/take_order_screen.dart';
 import 'package:sales_employee_app/features/orders/widgets/order_cart_sheet.dart';
@@ -763,8 +764,10 @@ void main() {
       find.widgetWithText(TextFormField, '476.00'),
       '200',
     );
-    await tester.ensureVisible(find.text('Save'));
-    await tester.tap(find.text('Save'));
+    await tester.ensureVisible(find.byKey(const Key('send_for_approve_btn')));
+    await tester.tap(find.byKey(const Key('send_for_approve_btn')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
 
     expect(find.text('₹276.00'), findsOneWidget);
@@ -944,8 +947,11 @@ void main() {
       findsOneWidget,
     );
 
-    // Save full payment -> overdue summary clears to 0
-    await tester.tap(find.text('Save'));
+    // Send for Approve (2s load -> records full payment -> overdue summary clears to 0)
+    await tester.ensureVisible(find.byKey(const Key('send_for_approve_btn')));
+    await tester.tap(find.byKey(const Key('send_for_approve_btn')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.text('₹0.00'), findsOneWidget);
     expect(find.text('0 invoices · 0 unread'), findsOneWidget);
@@ -1070,6 +1076,7 @@ void main() {
     await tester.tap(find.byKey(const Key('customer_card_collect_cust-2')));
     await tester.pumpAndSettle();
     expect(find.text('Record Payment for INV-00001'), findsOneWidget);
+    await tester.ensureVisible(find.text('Cancel').last);
     await tester.tap(find.text('Cancel').last);
     await tester.pumpAndSettle();
 
@@ -1223,19 +1230,21 @@ void main() {
     expect(find.textContaining('Payment Date'), findsOneWidget);
     expect(find.textContaining('Payment Mode'), findsOneWidget);
     expect(find.textContaining('Deposit To'), findsOneWidget);
-    expect(find.text('Reference#'), findsOneWidget);
+    expect(find.text('Cash Denomination'), findsOneWidget);
     expect(find.text('Payment proof'), findsOneWidget);
     expect(find.text('Notes'), findsOneWidget);
     expect(find.text('Cancel'), findsOneWidget);
-    expect(find.text('Save'), findsOneWidget);
+    expect(find.text('Send for Approve'), findsOneWidget);
 
-    // Enter amount and save payment
+    // Enter amount and send for approve (2s load -> records payment)
     await tester.enterText(
       find.byKey(const Key('record_payment_amount_field')),
       '500',
     );
-    await tester.ensureVisible(find.text('Save'));
-    await tester.tap(find.text('Save'));
+    await tester.ensureVisible(find.byKey(const Key('send_for_approve_btn')));
+    await tester.tap(find.byKey(const Key('send_for_approve_btn')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(service.payments.first.amount, 500.0);
 
@@ -1355,7 +1364,10 @@ void main() {
       find.byKey(const Key('record_payment_amount_field')),
       '200',
     );
-    await tester.tap(find.text('Save'));
+    await tester.ensureVisible(find.byKey(const Key('send_for_approve_btn')));
+    await tester.tap(find.byKey(const Key('send_for_approve_btn')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
 
     // Payments recorded card appears with ₹200.00 and Edit button
@@ -1501,5 +1513,223 @@ void main() {
 
     expect(find.text('My Orders'), findsOneWidget);
     expect(find.text('Current order'), findsOneWidget);
+  });
+
+  testWidgets(
+      'RecordPaymentForm custom dropdown switches between Cash Denomination and Cheque fields',
+      (WidgetTester tester) async {
+    useMobileViewport(tester);
+    final service = SalesDataService(
+      clock: fixedAfternoon,
+      initialAuthenticated: true,
+    );
+
+    await tester.pumpWidget(
+      GiantMerchantsApp(service: service, skipSplash: true),
+    );
+    await tester.pumpAndSettle();
+
+    // Open INV-00001 Collect modal via Notifications
+    await tester.tap(find.byIcon(Icons.notifications_none_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Record payment'));
+    await tester.pumpAndSettle();
+
+    // Default Cash mode renders Cash Denomination table with Money Notes & Coins
+    expect(find.text('Cash Denomination'), findsOneWidget);
+    expect(find.byKey(const Key('cash_tab_notes')), findsOneWidget);
+    expect(find.byKey(const Key('cash_tab_coins')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('denom_note_200')), '2');
+    await tester.pumpAndSettle();
+    expect(find.text('Notes Total'), findsOneWidget);
+    expect(find.text('₹400.00'), findsWidgets);
+
+    await tester.tap(find.byKey(const Key('cash_tab_coins')));
+    await tester.pumpAndSettle();
+    expect(find.text('Coins Total'), findsOneWidget);
+
+    // Open custom Payment Mode dropdown and verify all 5 modes
+    await tester.ensureVisible(
+      find.byKey(const Key('payment_mode_dropdown_trigger')),
+    );
+    await tester.tap(find.byKey(const Key('payment_mode_dropdown_trigger')));
+    await tester.pumpAndSettle();
+    expect(find.text('Bank Transfer'), findsOneWidget);
+    expect(find.text('Cheque'), findsOneWidget);
+    expect(find.text('UPI'), findsOneWidget);
+    expect(find.text('NEFT/RTGS'), findsOneWidget);
+
+    // Switch to Cheque -> swaps to Cheque Date, Cheque Number, Bank Name, Payment Received From
+    await tester.tap(find.text('Cheque'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cash Denomination'), findsNothing);
+    expect(find.byKey(const Key('cheque_date_picker')), findsOneWidget);
+    expect(find.byKey(const Key('cheque_number_input')), findsOneWidget);
+    expect(find.byKey(const Key('cheque_bank_input')), findsOneWidget);
+    expect(find.byKey(const Key('cheque_received_from_input')), findsOneWidget);
+    expect(find.text('IDFC BANK - 10274826042'), findsOneWidget);
+
+    // Entering Amount above Balance due (₹476.00 -> ₹600.00) shows one-line alert,
+    // disables other payment fields, and highlights Send for Approve (2s load -> saves)
+    await tester.enterText(
+      find.byKey(const Key('record_payment_amount_field')),
+      '600',
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('payment_excess_inline_alert')), findsOneWidget);
+    expect(find.byKey(const Key('send_for_approve_btn')), findsOneWidget);
+    expect(find.text('Save'), findsNothing);
+
+    await tester.ensureVisible(find.byKey(const Key('send_for_approve_btn')));
+    await tester.tap(find.byKey(const Key('send_for_approve_btn')));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Sending...'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('Record Payment for INV-00001'), findsNothing);
+    expect(find.text('₹0.00'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Excess cash denomination highlights offending field, locks empty rows, clears via Clear/X, and AddCustomer enforces 10-digit mobile alert only after interaction',
+      (WidgetTester tester) async {
+    useMobileViewport(tester);
+    final service = SalesDataService(
+      clock: fixedAfternoon,
+      initialAuthenticated: true,
+    );
+
+    await tester.pumpWidget(
+      GiantMerchantsApp(service: service, skipSplash: true),
+    );
+    await tester.pumpAndSettle();
+
+    // 1. Open Record Payment for INV-00001 via Notifications
+    await tester.tap(find.byIcon(Icons.notifications_none_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Record payment'));
+    await tester.pumpAndSettle();
+
+    // No error alerts shown initially on untouched fields
+    expect(find.byKey(const Key('payment_excess_inline_alert')), findsNothing);
+    expect(find.text('Exceeds balance due — reduce or clear count'), findsNothing);
+
+    // Enter '2' into ₹500 denomination (₹1,000.00 > ₹476.00 Balance due)
+    await tester.enterText(find.byKey(const Key('denom_note_500')), '2');
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('payment_excess_inline_alert')), findsOneWidget);
+    expect(
+      find.text('Exceeds balance due — reduce or clear count'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('clear_denom_note_500')), findsOneWidget);
+    expect(find.byKey(const Key('clear_cash_denoms_btn')), findsOneWidget);
+    expect(find.byKey(const Key('send_for_approve_btn')), findsOneWidget);
+
+    // Unused row ₹200 and empty Coins tab are locked (AbsorbPointer absorbing: true)
+    expect(
+      find.ancestor(
+        of: find.byKey(const Key('denom_note_200')),
+        matching: find.byWidgetPredicate(
+          (w) => w is AbsorbPointer && w.absorbing,
+        ),
+      ),
+      findsAtLeastNWidgets(1),
+    );
+    await tester.tap(
+      find.byKey(const Key('cash_tab_coins')),
+      warnIfMissed: false,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Coins Total'), findsNothing);
+
+    // Clear offending ₹500 row via its X icon -> unlocks form and clears alert
+    await tester.tap(find.byKey(const Key('clear_denom_note_500')));
+    await tester.pumpAndSettle();
+    expect(find.text('Exceeds balance due — reduce or clear count'), findsNothing);
+    expect(find.byKey(const Key('payment_excess_inline_alert')), findsNothing);
+    expect(find.byKey(const Key('send_for_approve_btn')), findsOneWidget);
+
+    // Re-enter excess ₹500 count and clear via Clear button
+    await tester.enterText(find.byKey(const Key('denom_note_500')), '2');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('payment_excess_inline_alert')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('clear_cash_denoms_btn')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('payment_excess_inline_alert')), findsNothing);
+    expect(find.byKey(const Key('send_for_approve_btn')), findsOneWidget);
+
+    // Tap Upload -> invokes Android media permission/picker channel and attaches proof filename
+    var calledMediaChannel = false;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(PaymentProofPicker.channel, (call) async {
+      if (call.method == 'pickPaymentProofImage') {
+        calledMediaChannel = true;
+        return 'proof_inv-00001.jpg';
+      }
+      return null;
+    });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(PaymentProofPicker.channel, null);
+    });
+
+    await tester.ensureVisible(find.text('Upload'));
+    await tester.tap(find.text('Upload'));
+    await tester.pumpAndSettle();
+    expect(calledMediaChannel, isTrue);
+    expect(find.text('proof_inv-00001.jpg'), findsOneWidget);
+
+    // Switch to Cheque -> no Cheque Date error initially, shows inline alert only on Send for Approve
+    await tester.ensureVisible(
+      find.byKey(const Key('payment_mode_dropdown_trigger')),
+    );
+    await tester.tap(find.byKey(const Key('payment_mode_dropdown_trigger')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cheque'));
+    await tester.pumpAndSettle();
+    expect(find.text('Please select Cheque Date'), findsNothing);
+
+    await tester.ensureVisible(find.byKey(const Key('send_for_approve_btn')));
+    await tester.tap(find.byKey(const Key('send_for_approve_btn')));
+    await tester.pumpAndSettle();
+    expect(find.text('Please select Cheque Date'), findsOneWidget);
+
+    // Close dialog and navigate to Add Customer
+    await tester.ensureVisible(find.byTooltip('Close'));
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('New Order'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('+ Add new customer'));
+    await tester.pumpAndSettle();
+
+    // No validation alerts before interaction
+    expect(find.text('Display Name is required'), findsNothing);
+    expect(find.text('Mobile number is required'), findsNothing);
+    expect(find.text('Enter valid 10-digit number'), findsNothing);
+
+    final mobileField = find.descendant(
+      of: find.byKey(const Key('add_customer_mobile_input')),
+      matching: find.byType(TextField),
+    );
+    await tester.enterText(mobileField, '12345');
+    await tester.pumpAndSettle();
+    expect(find.text('Enter valid 10-digit number'), findsOneWidget);
+
+    // Non-digits & >10 digits are stripped/capped to 10 digits
+    await tester.enterText(mobileField, '98765abc123456');
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(mobileField).controller?.text,
+      '9876512345',
+    );
+    expect(find.text('Enter valid 10-digit number'), findsNothing);
   });
 }

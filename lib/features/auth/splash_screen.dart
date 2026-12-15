@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
+import '../../shared/widgets/giant_merchants_logo.dart';
 // import '../../shared/widgets/gold_diamond_pattern.dart';
 
 /// Branded launch splash screen referencing the centered emblem + title +
@@ -115,52 +116,7 @@ class _SplashScreenState extends State<SplashScreen>
                   opacity: _logoFade,
                   child: ScaleTransition(
                     scale: _logoScale,
-                    child: Container(
-                      width: 108,
-                      height: 108,
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: AppColors.brandDarkForestGreen,
-                        borderRadius: BorderRadius.circular(26),
-                        border: Border.all(
-                          color: AppColors.brandGold,
-                          width: 1.5,
-                        ),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x45E9C66D),
-                            blurRadius: 28,
-                            spreadRadius: 2,
-                          ),
-                          BoxShadow(
-                            color: Color(0x66000000),
-                            blurRadius: 18,
-                            offset: Offset(0, 10),
-                          ),
-                        ],
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(21),
-                        child: Image.asset(
-                          AppStrings.logoAssetPath,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Container(
-                              color: AppColors.brandDarkForestGreen,
-                              alignment: Alignment.center,
-                              child: const Text(
-                                'GM',
-                                style: TextStyle(
-                                  color: AppColors.brandGoldLight,
-                                  fontSize: 34,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
+                    child: const GiantMerchantsLogo(size: 112),
                   ),
                 ),
                 const SizedBox(height: 22),

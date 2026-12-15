@@ -37,7 +37,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             child: Column(
               children: [
-                const GiantMerchantsLogo(size: 92, showGoldRing: true),
+                const GiantMerchantsLogo(size: 96),
                 const SizedBox(height: 12),
                 const Text(
                   AppStrings.brandFullTitle,
